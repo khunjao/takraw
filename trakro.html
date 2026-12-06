@@ -1,0 +1,3687 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบริหารจัดการแข่งขันตะกร้อ | กีฬากลุ่มเครือข่ายสถานศึกษายางเก่าขาม 2569</title>
+  
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            court: {
+              blue: '#1e3a8a',
+              amber: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase JS SDK v10 Compat (Realtime Database Cloud Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Live Pulse Animation */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      animation: pulse-ring 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Print Styles for Official Report */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 6px 8px !important;
+        font-size: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white shadow-lg no-print sticky top-0 z-30 border-b border-emerald-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Title & Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center shadow-md shrink-0 text-slate-950">
+            <i data-lucide="trophy" class="w-6 h-6 stroke-[2.5]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 text-[11px] font-display font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
+                7 - 10 ธันวาคม 2569
+              </span>
+              <span class="text-xs text-slate-300 hidden sm:inline">• สนามตะกร้อ 1 & สนามตะกร้อ 2</span>
+            </div>
+            <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight text-white leading-snug">
+              การแข่งขันกีฬาตะกร้อ กลุ่มเครือข่ายสถานศึกษายางเก่าขาม ๒๕๖๙
+            </h1>
+          </div>
+        </div>
+
+        <!-- Quick Status & Actions -->
+        <div class="flex items-center justify-between md:justify-end gap-2 text-xs flex-wrap">
+          <button onclick="openCloudSyncModal()" id="save-indicator" class="flex items-center gap-1.5 text-amber-200 bg-slate-800/90 hover:bg-slate-800 px-3 py-1.5 rounded-xl border border-amber-500/40 transition cursor-pointer" title="คลิกเพื่อตั้งค่า Cloud Sync หรือสำรองข้อมูล">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>โหมดออฟไลน์ (บันทึกในเครื่อง)</span>
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400 ml-0.5"></i>
+          </button>
+          <button onclick="openCloudSyncModal()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold px-3 py-1.5 rounded-xl shadow transition active:scale-95">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span>Cloud Sync</span>
+          </button>
+          <button onclick="switchTab('scoreboard')" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-semibold px-3.5 py-1.5 rounded-xl shadow transition active:scale-95">
+            <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i>
+            <span>ป้ายคะแนนสด</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex overflow-x-auto no-scrollbar gap-1 pt-1 pb-2 border-t border-slate-800/80" id="main-nav">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>ภาพรวม & ทำเนียบแชมป์</span>
+        </button>
+        <button data-tab="schedule" onclick="switchTab('schedule')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>โปรแกรม & บันทึกผล (32 คู่)</span>
+        </button>
+        <button data-tab="standings" onclick="switchTab('standings')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="git-fork" class="w-4 h-4"></i>
+          <span>ตารางคะแนน & รอบน็อกเอาต์</span>
+        </button>
+        <button data-tab="scoreboard" onclick="switchTab('scoreboard')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="tv" class="w-4 h-4"></i>
+          <span>ป้ายคะแนนข้างสนาม</span>
+        </button>
+        <button data-tab="referees" onclick="switchTab('referees')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>ฝ่ายตัดสิน & ตรวจสนาม</span>
+        </button>
+        <button data-tab="report" onclick="switchTab('report')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-display font-medium whitespace-nowrap transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>ส่งฝ่ายสถิติ & สำรองข้อมูล</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <!-- Top KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">จำนวนคู่แข่งขันทั้งหมด</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-slate-900 mt-1" id="kpi-total">32</p>
+            <p class="text-xs text-slate-400 mt-0.5">ชาย 16 คู่ • หญิง 16 คู่</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">แข่งขันเสร็จสิ้นแล้ว</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-emerald-600 mt-1" id="kpi-completed">0</p>
+            <p class="text-xs text-emerald-600/80 mt-0.5" id="kpi-progress-text">ความคืบหน้า 0%</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="check-circle" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">กำลังแข่งขัน (Live)</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-rose-600 mt-1" id="kpi-live">0</p>
+            <p class="text-xs text-rose-500 mt-0.5">อัปเดตเรียลไทม์</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">รอทำการแข่งขัน</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-amber-600 mt-1" id="kpi-upcoming">32</p>
+            <p class="text-xs text-slate-400 mt-0.5">4 วัน (7-10 ธ.ค. 69)</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live & Next Matches per Court -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Court 1: Men -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-5 py-3.5 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/15 font-display font-bold text-xs">สนามตะกร้อ 1</span>
+              <h2 class="font-display font-bold text-base sm:text-lg">ประเภทตะกร้อชาย</h2>
+            </div>
+            <button onclick="goToScheduleFilter('men')" class="text-xs text-blue-200 hover:text-white flex items-center gap-1">
+              <span>ดูทั้งหมด</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="p-5" id="dashboard-court1-card">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Court 2: Women -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-rose-900 to-pink-800 px-5 py-3.5 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-white/15 font-display font-bold text-xs">สนามตะกร้อ 2</span>
+              <h2 class="font-display font-bold text-base sm:text-lg">ประเภทตะกร้อหญิง</h2>
+            </div>
+            <button onclick="goToScheduleFilter('women')" class="text-xs text-pink-200 hover:text-white flex items-center gap-1">
+              <span>ดูทั้งหมด</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="p-5" id="dashboard-court2-card">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Hall of Fame / Medals Summary -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">ทำเนียบสรุปผลการแข่งขันและเหรียญรางวัล</h2>
+              <p class="text-xs text-slate-500">คำนวณอัตโนมัติจากผลการแข่งขันรอบรองชนะเลิศและรอบชิงชนะเลิศ (ประถมศึกษา & มัธยมศึกษา)</p>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+            รางวัล: ชนะเลิศ (ถ้วย+เหรียญ) • รองฯ 1 (ถ้วย+เหรียญ) • รองฯ 2 ร่วม (เหรียญ)
+          </div>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4" id="hall-of-fame-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Participating Schools Overview -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-display font-bold text-slate-900 text-base mb-3 flex items-center gap-2">
+          <i data-lucide="school" class="w-5 h-5 text-emerald-600"></i>
+          <span>สถานศึกษาที่เข้าร่วมการแข่งขัน (8 โรงเรียนในกลุ่มเครือข่ายฯ ยางเก่าขาม)</span>
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="schools-summary-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCHEDULE & MATCH MANAGER ==================== -->
+    <section id="tab-schedule" class="tab-content hidden space-y-5">
+      <!-- Category Sub-Tabs & Filters -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Sub-tabs -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start">
+            <button onclick="setScheduleCategory('men')" id="subtab-men" class="sched-cat-btn px-4 py-2 rounded-lg text-sm font-display font-semibold transition bg-white text-blue-800 shadow-sm">
+              ตะกร้อชาย (สนาม 1)
+            </button>
+            <button onclick="setScheduleCategory('women')" id="subtab-women" class="sched-cat-btn px-4 py-2 rounded-lg text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900">
+              ตะกร้อหญิง (สนาม 2)
+            </button>
+            <button onclick="setScheduleCategory('all')" id="subtab-all" class="sched-cat-btn px-4 py-2 rounded-lg text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900">
+              รวม 2 สนาม (32 คู่)
+            </button>
+          </div>
+
+          <!-- Quick Action -->
+          <div class="flex items-center gap-2">
+            <button onclick="resetFilters()" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>ล้างตัวกรอง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">วันที่แข่งขัน</label>
+            <select id="filter-date" onchange="renderSchedule()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุกวัน (7 - 10 ธ.ค. 2569)</option>
+              <option value="7 ธ.ค. 2569">วันที่ 7 ธ.ค. 2569 (รอบแรก)</option>
+              <option value="8 ธ.ค. 2569">วันที่ 8 ธ.ค. 2569 (รอบแรก)</option>
+              <option value="9 ธ.ค. 2569">วันที่ 9 ธ.ค. 2569 (รอบแรก / รอบรองฯ)</option>
+              <option value="10 ธ.ค. 2569">วันที่ 10 ธ.ค. 2569 (รอบชิงชนะเลิศ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">โรงเรียน</label>
+            <select id="filter-school" onchange="renderSchedule()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุกโรงเรียน (8 โรงเรียน)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">สาย / รอบการแข่งขัน</label>
+            <select id="filter-round" onchange="renderSchedule()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุกรอบ / ทุกสาย</option>
+              <option value="สาย เอ">สาย เอ</option>
+              <option value="สาย บี">สาย บี</option>
+              <option value="รอบรองฯ">รอบรองชนะเลิศ</option>
+              <option value="ชิงชนะเลิศ">ชิงชนะเลิศ (ประถม)</option>
+              <option value="มัธยม">ชิงชนะเลิศ (มัธยม)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">สถานะการแข่งขัน</label>
+            <select id="filter-status" onchange="renderSchedule()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="upcoming">รอแข่งขัน</option>
+              <option value="live">กำลังแข่งขัน (Live)</option>
+              <option value="completed">แข่งขันจบแล้ว</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Group Allocation Quick Reference Banner -->
+      <div id="group-reference-banner" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Match List Container -->
+      <div id="schedule-list-container" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: STANDINGS & KNOCKOUT BRACKET ==================== -->
+    <section id="tab-standings" class="tab-content hidden space-y-6">
+      <!-- Top Control Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl">
+            <button onclick="setStandingsGender('men')" id="stand-btn-men" class="px-4 py-2 rounded-lg text-sm font-display font-semibold bg-white text-blue-800 shadow-sm transition">
+              ตะกร้อชาย (สนาม 1)
+            </button>
+            <button onclick="setStandingsGender('women')" id="stand-btn-women" class="px-4 py-2 rounded-lg text-sm font-display font-semibold text-slate-600 hover:text-slate-900 transition">
+              ตะกร้อหญิง (สนาม 2)
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="autoAdvanceKnockout()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition active:scale-95">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>อัปเดตทีมเข้ารอบรองฯ และรอบชิงฯ อัตโนมัติ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group Tables (Group A & Group B) -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6" id="standings-tables-container">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Rules Note -->
+      <div class="bg-slate-800 text-slate-200 rounded-2xl p-4 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span><strong>เกณฑ์การคิดคะแนนรอบแบ่งสาย:</strong> ชนะได้ 2 คะแนน • แพ้ได้ 1 คะแนน • ไม่มาแข่งขัน 0 คะแนน (เรียงลำดับตาม: คะแนนรวม > ผลต่างเซต > ผลต่างแต้มได้-เสีย)</span>
+        </div>
+      </div>
+
+      <!-- Knockout Bracket Visual -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="git-merge" class="w-5 h-5 text-emerald-600"></i>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg" id="bracket-title">แผนผังการแข่งขันรอบรองชนะเลิศ และรอบชิงชนะเลิศ</h3>
+          </div>
+          <span class="text-xs text-slate-500">คลิกที่การ์ดคู่แข่งขันเพื่อบันทึกผล</span>
+        </div>
+        <div class="p-5 overflow-x-auto" id="knockout-bracket-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LIVE COURT SCOREBOARD ==================== -->
+    <section id="tab-scoreboard" class="tab-content hidden space-y-5">
+      <!-- Match Selector & Tools Bar -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-500 mb-1">เลือกคู่แข่งขันจากโปรแกรม (ดึงข้อมูลอัตโนมัติ)</label>
+          <select id="sb-match-select" onchange="loadMatchToScoreboard()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-5">
+          <button onclick="swapScoreboardSides()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-display font-semibold transition">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            <span>สลับแดน (ซ้าย-ขวา)</span>
+          </button>
+          <button onclick="toggleServeManual()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-display font-semibold transition">
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+            <span>สลับฝ่ายเสิร์ฟ</span>
+          </button>
+          <button onclick="resetScoreboardConfirm()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-display font-semibold transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>รีเซ็ตสกอร์</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Digital Scoreboard Arena -->
+      <div class="bg-slate-950 text-white rounded-3xl p-4 sm:p-6 lg:p-8 shadow-xl border border-slate-800 space-y-6">
+        <!-- Match Header Info -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="sb-court-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-display font-bold text-xs">
+              สนามตะกร้อ 1
+            </span>
+            <span id="sb-match-info" class="text-sm sm:text-base font-display font-semibold text-slate-200">
+              คู่ที่ 1 • ตะกร้อชาย (สาย เอ)
+          <!-- Set Indicator Pills & Points-per-Set Rule -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="setPointsPerSetRule(15)" id="sb-rule-15" class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold bg-emerald-500 text-slate-950">15 แต้ม</button>
+              <button onclick="setPointsPerSetRule(21)" id="sb-rule-21" class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold text-slate-400 hover:text-white">21 แต้ม</button>
+            </div>
+            <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="setActiveSet(1)" id="sb-set-btn-1" class="px-3 py-1 rounded-lg text-xs font-display font-bold bg-amber-500 text-slate-950">เซต 1</button>
+              <button onclick="setActiveSet(2)" id="sb-set-btn-2" class="px-3 py-1 rounded-lg text-xs font-display font-bold text-slate-400 hover:text-white">เซต 2</button>
+              <button onclick="setActiveSet(3)" id="sb-set-btn-3" class="px-3 py-1 rounded-lg text-xs font-display font-bold text-slate-400 hover:text-white">เซต 3 (ไทเบรก)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Score Panels (Left vs Right) -->
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-stretch">
+          
+          <!-- LEFT TEAM -->
+          <div id="sb-left-panel" class="md:col-span-5 bg-gradient-to-b from-blue-950/90 to-slate-900 rounded-2xl p-5 border-2 border-blue-700/50 flex flex-col justify-between relative transition-all">
+            <!-- Serve Badge -->
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-display uppercase tracking-wider text-blue-300 font-semibold">ทีมฝั่งซ้าย</span>
+              <span id="sb-serve-left" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow">
+                <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+                <span>ฝ่ายเสิร์ฟ (SERVE)</span>
+              </span>
+            </div>
+
+            <h3 id="sb-name-left" class="font-display font-bold text-lg sm:text-2xl text-center text-white min-h-[3.5rem] flex items-center justify-center px-2">
+              ชื่อทีมฝั่งซ้าย
+            </h3>
+
+            <!-- Big Score Number -->
+            <div class="my-4 flex items-center justify-center">
+              <div id="sb-points-left" class="text-7xl sm:text-8xl lg:text-9xl font-display font-extrabold tabular-nums tracking-tight text-white select-none">
+                0
+              </div>
+            </div>
+
+            <!-- Score Controls -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2">
+              <button onclick="changeScore('left', -1)" class="col-span-1 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-display font-bold text-2xl transition flex items-center justify-center border border-slate-700">
+                -1
+              </button>
+              <button onclick="changeScore('left', 1)" class="col-span-2 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-display font-bold text-2xl shadow-lg shadow-blue-950 transition flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-6 h-6 stroke-[3]"></i>
+                <span>ได้แต้ม</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CENTER SETS & TIMEOUT -->
+          <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-3 py-2">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 text-center w-full">
+              <div class="text-[11px] text-slate-400 font-display">เซตที่ชนะ</div>
+              <div class="text-2xl sm:text-3xl font-display font-extrabold text-amber-400 mt-1 tracking-wider">
+                <span id="sb-sets-won-left">0</span> - <span id="sb-sets-won-right">0</span>
+              </div>
+            </div>
+            <div class="text-xs font-display font-bold text-slate-500">VS</div>
+          </div>
+
+          <!-- RIGHT TEAM -->
+          <div id="sb-right-panel" class="md:col-span-5 bg-gradient-to-b from-rose-950/90 to-slate-900 rounded-2xl p-5 border-2 border-rose-700/50 flex flex-col justify-between relative transition-all">
+            <!-- Serve Badge -->
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-display uppercase tracking-wider text-rose-300 font-semibold">ทีมฝั่งขวา</span>
+              <span id="sb-serve-right" class="hidden flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow">
+                <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+                <span>ฝ่ายเสิร์ฟ (SERVE)</span>
+              </span>
+            </div>
+
+            <h3 id="sb-name-right" class="font-display font-bold text-lg sm:text-2xl text-center text-white min-h-[3.5rem] flex items-center justify-center px-2">
+              ชื่อทีมฝั่งขวา
+            </h3>
+
+            <!-- Big Score Number -->
+            <div class="my-4 flex items-center justify-center">
+              <div id="sb-points-right" class="text-7xl sm:text-8xl lg:text-9xl font-display font-extrabold tabular-nums tracking-tight text-white select-none">
+                0
+              </div>
+            </div>
+
+            <!-- Score Controls -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2">
+              <button onclick="changeScore('right', -1)" class="col-span-1 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-display font-bold text-2xl transition flex items-center justify-center border border-slate-700">
+                -1
+              </button>
+              <button onclick="changeScore('right', 1)" class="col-span-2 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-display font-bold text-2xl shadow-lg shadow-rose-950 transition flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-6 h-6 stroke-[3]"></i>
+                <span>ได้แต้ม</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Set History Table & Timeout Timer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+          <!-- Set Scores Breakdown -->
+          <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-display font-semibold text-slate-400 flex flex-wrap items-center justify-between gap-2">
+              <span id="sb-set-rule-label">ตารางบันทึกคะแนนรายเซต (ระบบ 2 ใน 3 เซต • 15 แต้ม)</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                กติกาเสิร์ฟ: สลับทุก 1 ลูกเปลี่ยน
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="text-xs text-slate-400 border-b border-slate-800">
+                    <th class="pb-2 font-medium">ทีม</th>
+                    <th class="pb-2 text-center font-medium">เซต 1</th>
+                    <th class="pb-2 text-center font-medium">เซต 2</th>
+                    <th class="pb-2 text-center font-medium">เซต 3</th>
+                    <th class="pb-2 text-center font-medium text-amber-400">รวมเซต</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 font-display">
+                  <tr>
+                    <td class="py-2.5 font-semibold text-blue-300 truncate max-w-[160px]" id="sb-tbl-name-left">ทีมซ้าย</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s1-left">0</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s2-left">0</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s3-left">0</td>
+                    <td class="py-2.5 text-center font-extrabold text-amber-400" id="sb-tbl-total-left">0</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 font-semibold text-rose-300 truncate max-w-[160px]" id="sb-tbl-name-right">ทีมขวา</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s1-right">0</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s2-right">0</td>
+                    <td class="py-2.5 text-center font-bold" id="sb-tbl-s3-right">0</td>
+                    <td class="py-2.5 text-center font-extrabold text-amber-400" id="sb-tbl-total-right">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Point-by-Point Serve Timeline -->
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-400 shrink-0">ลำดับการเสิร์ฟเซตนี้:</span>
+              <div id="sb-serve-timeline" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                <span class="text-slate-500 italic">เริ่มเกม (0-0)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeout Timer & Save Match -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+            <!-- Timeout Box -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400 font-display">จับเวลาขอเวลานอก (Timeout 60 วิ)</div>
+                <div id="timeout-display" class="text-3xl font-display font-extrabold text-amber-400 tabular-nums mt-0.5">01:00</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleTimeoutTimer()" id="timeout-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-xs transition">
+                  เริ่มจับเวลา
+                </button>
+                <button onclick="resetTimeoutTimer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="รีเซ็ตเวลา">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Save to Schedule Button -->
+            <button onclick="saveScoreboardToMatch()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/60 transition active:scale-[0.99] flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-5 h-5"></i>
+              <span>บันทึกผลการแข่งขันลงตารางทันที</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REFEREES & COURT INSPECTION ==================== -->
+    <section id="tab-referees" class="tab-content hidden space-y-6">
+      <!-- Committee Duty Banner -->
+      <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-5 shadow-sm border border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="badge-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-display font-semibold text-amber-300 uppercase tracking-wider">คำสั่งแต่งตั้งคณะกรรมการดำเนินงาน ข้อ ๒.๑๗</span>
+            <h2 class="font-display font-bold text-lg sm:text-xl mt-0.5">ระบบแนะนำและจัดตารางกรรมการฝ่ายตัดสินตะกร้อ</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              <strong>เกณฑ์จัดอัตโนมัติ:</strong> 1) ไม่ตัดสินโรงเรียนต้นสังกัด 2) เวลาไม่ชนกันข้ามสนาม 3) เลี่ยงการตัดสินคู่ติดกัน 4) เกลี่ยภาระงานให้เท่าเทียมกันทั้ง 6 ท่าน
+            </p>
+          </div>
+        </div>
+
+        <!-- Auto-Schedule Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="autoAssignReferees(false)" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition active:scale-95">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>จัดเฉพาะคู่ที่ยังว่าง</span>
+          </button>
+          <button onclick="autoAssignRefereesConfirm(true)" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition active:scale-95">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>จัดอัตโนมัติทั้ง 32 คู่</span>
+          </button>
+          <button onclick="clearAllRefereesConfirm()" class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-display font-semibold text-xs px-3 py-2.5 rounded-xl transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+            <span>ล้างค่า</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Referees List & Workload Counter -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">ตารางสรุปภาระงานและเวรปฏิบัติหน้าที่กรรมการรายบุคคล (6 ท่าน)</h3>
+            <p class="text-xs text-slate-500">แสดงจำนวนคู่ที่ปฏิบัติหน้าที่ แยกสนาม 1 / สนาม 2 และรายการคู่ที่ต้องตัดสิน</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="copyRefereeDutyLine()" class="flex items-center gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white font-display font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+              <i data-lucide="message-square-share" class="w-3.5 h-3.5"></i>
+              <span>คัดลอกตารางเวรส่ง LINE</span>
+            </button>
+            <button onclick="printRefereeDutySheet()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-display font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>พิมพ์ใบตารางเวรกรรมการ</span>
+            </button>
+          </div>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="referees-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Daily Court Readiness Checklist -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+              <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+              <span>แบบบันทึกการตรวจความพร้อมของสนามประจำวัน</span>
+            </h3>
+            <p class="text-xs text-slate-500">บันทึกการตรวจสอบสนามตะกร้อ 1 และสนามตะกร้อ 2 ก่อนเริ่มการแข่งขันแต่ละวัน</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">เลือกวันที่:</label>
+            <select id="inspection-date-select" onchange="renderInspectionForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="7 ธ.ค. 2569">7 ธ.ค. 2569</option>
+              <option value="8 ธ.ค. 2569">8 ธ.ค. 2569</option>
+              <option value="9 ธ.ค. 2569">9 ธ.ค. 2569</option>
+              <option value="10 ธ.ค. 2569">10 ธ.ค. 2569</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6" id="inspection-courts-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REPORT & BACKUP ==================== -->
+    <section id="tab-report" class="tab-content hidden space-y-6">
+      <!-- Action Toolbar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-bold text-slate-900 text-lg">ใบรายงานผลการแข่งขันส่งฝ่ายสถิติ & จัดการข้อมูล</h2>
+            <p class="text-xs sm:text-sm text-slate-500">สร้างรายงานสรุปผลสำหรับส่งฝ่ายสถิติ ส่งเข้ากลุ่ม LINE หรือพิมพ์เอกสารราชการ</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="copyLineReport()" class="flex items-center gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white font-display font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95">
+              <i data-lucide="message-square-share" class="w-4 h-4"></i>
+              <span>คัดลอกส่งเข้า LINE</span>
+            </button>
+            <button onclick="window.print()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-display font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>พิมพ์ / บันทึก PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Filter & Data Tools -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-600">ขอบเขตรายงาน:</span>
+            <select id="report-filter-date" onchange="renderOfficialReport()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-medium">
+              <option value="ALL">สรุปผลการแข่งขันทั้งหมด (7 - 10 ธ.ค. 2569)</option>
+              <option value="7 ธ.ค. 2569">เฉพาะวันที่ 7 ธ.ค. 2569</option>
+              <option value="8 ธ.ค. 2569">เฉพาะวันที่ 8 ธ.ค. 2569</option>
+              <option value="9 ธ.ค. 2569">เฉพาะวันที่ 9 ธ.ค. 2569</option>
+              <option value="10 ธ.ค. 2569">เฉพาะวันที่ 10 ธ.ค. 2569</option>
+            </select>
+            <select id="report-filter-gender" onchange="renderOfficialReport()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-medium">
+              <option value="ALL">ทั้งตะกร้อชายและหญิง</option>
+              <option value="men">เฉพาะตะกร้อชาย (สนาม 1)</option>
+              <option value="women">เฉพาะตะกร้อหญิง (สนาม 2)</option>
+            </select>
+          </div>
+
+          <!-- Backup / Demo / Reset Tools -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openCloudSyncModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-display font-semibold transition flex items-center gap-1">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+              <span>ตั้งค่า Cloud Sync</span>
+            </button>
+            <button onclick="loadDemoDataConfirm()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-display font-semibold transition flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>จำลองข้อมูลตัวอย่าง</span>
+            </button>
+            <button onclick="exportDataJSON()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-display font-semibold transition flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>สำรองข้อมูล (JSON)</span>
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-display font-semibold transition flex items-center gap-1 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>กู้คืนข้อมูล</span>
+              <input type="file" id="import-json-input" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+            </label>
+            <button onclick="resetAllSystemConfirm()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-display font-semibold transition flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>รีเซ็ตระบบ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Printable Official Report Document -->
+      <div class="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200 print-container" id="official-report-document">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: MATCH SCORE & EDITOR ==================== -->
+  <div id="match-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="modal-match-badge" class="text-xs font-display font-semibold text-emerald-400">สนามตะกร้อ 1 • คู่ที่ 1</span>
+          <h3 id="modal-match-title" class="font-display font-bold text-lg">บันทึกผลการแข่งขัน</h3>
+        </div>
+        <button onclick="closeMatchModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="modal-match-id" />
+
+        <!-- Status Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">สถานะการแข่งขัน</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="modal-status" value="upcoming" class="peer sr-only" />
+              <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800 text-xs sm:text-sm font-display font-semibold transition">
+                รอแข่งขัน
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="modal-status" value="live" class="peer sr-only" />
+              <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 text-xs sm:text-sm font-display font-semibold transition">
+                กำลังแข่งขัน (Live)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="modal-status" value="completed" class="peer sr-only" />
+              <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-emerald-50 peer-checked:border-emerald-600 peer-checked:text-emerald-800 text-xs sm:text-sm font-display font-semibold transition">
+                แข่งขันจบแล้ว
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Team Names (Editable especially for Semi-Finals & Finals) -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-display font-bold text-slate-700">คู่แข่งขัน (สามารถแก้ไขชื่อทีมในรอบรองฯ/ชิงฯ ได้)</span>
+            <span id="modal-round-label" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-medium">สาย เอ</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">ทีม A (เจ้าบ้าน/ชื่อแรก)</label>
+              <input type="text" id="modal-team-a" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">ทีม B (ทีมเยือน/ชื่อหลัง)</label>
+              <input type="text" id="modal-team-b" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Set Scores Grid -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-display font-bold text-slate-700">คะแนนรายเซต (ระบบ 2 ใน 3 เซต)</label>
+            <span id="modal-auto-winner-preview" class="text-xs font-display font-bold text-emerald-600">สรุปเซต: 0 - 0</span>
+          </div>
+
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-100 text-slate-600 text-xs font-display">
+                <tr>
+                  <th class="py-2.5 px-3 text-left">ทีม</th>
+                  <th class="py-2.5 px-2 text-center w-20">เซต 1</th>
+                  <th class="py-2.5 px-2 text-center w-20">เซต 2</th>
+                  <th class="py-2.5 px-2 text-center w-20">เซต 3</th>
+                  <th class="py-2.5 px-3 text-center w-20 bg-slate-200/70">เซตได้</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800" id="modal-score-label-a">ทีม A</td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s1-a" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s2-a" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s3-a" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="py-2.5 px-3 text-center font-display font-extrabold text-lg text-emerald-600 bg-slate-50" id="modal-sets-a">0</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800" id="modal-score-label-b">ทีม B</td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s1-b" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s2-b" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="p-1.5"><input type="number" min="0" max="50" id="modal-s3-b" oninput="recalcModalSets()" class="w-full text-center font-display font-bold border border-slate-300 rounded-lg py-1.5 focus:ring-2 focus:ring-emerald-500" value="0" /></td>
+                  <td class="py-2.5 px-3 text-center font-display font-extrabold text-lg text-emerald-600 bg-slate-50" id="modal-sets-b">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Referees Assignment -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="block text-xs font-display font-bold text-slate-700">มอบหมายคณะกรรมการตัดสิน (จากรายชื่อ 6 ท่าน)</label>
+            <button type="button" onclick="openSmartRefPicker()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs transition self-start sm:self-auto">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>เปิดระบบแนะนำกรรมการอัจฉริยะ (Smart Picker)</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">ผู้ตัดสินหลัก (Referee 1)</label>
+              <select id="modal-ref-main" onchange="checkRefereeConflict()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- เลือกผู้ตัดสินหลัก --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">ผู้ช่วยผู้ตัดสิน / กำกับเส้น (Referee 2)</label>
+              <select id="modal-ref-line" onchange="checkRefereeConflict()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- เลือกผู้ช่วยตัดสิน --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inline Top Recommendation Preview -->
+          <div id="modal-smart-ref-preview" class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs space-y-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Conflict Alert Box -->
+          <div id="modal-conflict-alert" class="hidden rounded-xl bg-rose-50 border border-rose-300 p-3 flex items-start gap-2.5 text-rose-900 text-xs">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+            <div id="modal-conflict-text">แจ้งเตือนความซ้ำซ้อน</div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+          <input type="text" id="modal-note" placeholder="เช่น ชนะบาย, ประท้วง, หรือบันทึกพิเศษ..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="openMatchInScoreboardFromModal()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-display font-bold transition flex items-center gap-1.5">
+          <i data-lucide="tv" class="w-4 h-4"></i>
+          <span>เปิดบนป้ายคะแนนสด</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-display font-semibold">
+            ยกเลิก
+          </button>
+          <button type="button" onclick="saveMatchFromModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-display font-bold shadow transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>บันทึกผลการแข่งขัน</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CLOUD SYNC & BACKUP ==================== -->
+  <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-display font-semibold text-emerald-300">Firebase Realtime Database</span>
+            <h3 class="font-display font-bold text-lg">ตั้งค่า Cloud Sync เรียลไทม์ & สำรองข้อมูล</h3>
+          </div>
+        </div>
+        <button onclick="closeCloudSyncModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Connection Status Banner -->
+        <div id="cloud-modal-status-box" class="rounded-2xl p-4 border bg-amber-50 border-amber-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="cloud-modal-dot" class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+            <div>
+              <p id="cloud-modal-status-title" class="font-display font-bold text-sm text-slate-900">สถานะ: โหมดออฟไลน์ (บันทึกในเครื่องนี้เท่านั้น)</p>
+              <p id="cloud-modal-status-desc" class="text-xs text-slate-600">เชื่อมต่อ Firebase เพื่อให้สนาม 1 และสนาม 2 ซิงก์คะแนนข้ามเครื่องได้ทันที</p>
+            </div>
+          </div>
+          <button id="cloud-disconnect-btn" onclick="disconnectFirebase()" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-display font-bold shrink-0 transition">
+            ตัดการเชื่อมต่อ
+          </button>
+        </div>
+
+        <!-- Step-by-Step Quick Guide -->
+        <details class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700">
+          <summary class="font-display font-bold text-slate-900 cursor-pointer flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600"></i>
+            <span>วิธีสร้าง Firebase ฟรีภายใน 2 นาที (คลิกเพื่อดูขั้นตอน)</span>
+          </summary>
+          <ol class="list-decimal list-inside space-y-1.5 mt-2.5 pl-1 text-slate-600 leading-relaxed">
+            <li>ไปที่ <a href="https://console.firebase.google.com/" target="_blank" class="text-emerald-700 font-bold underline">console.firebase.google.com</a> และล็อกอินด้วยบัญชี Google</li>
+            <li>กด <strong>Add project</strong> ตั้งชื่อ เช่น <code class="bg-white px-1.5 py-0.5 rounded border">takraw-ykk-2569</code></li>
+            <li>เมนูซ้ายมือเลือก <strong>Build &gt; Realtime Database</strong> กด <strong>Create Database</strong> เลือกโหมด <strong>Start in test mode</strong></li>
+            <li>กดรูปเฟือง <strong>Project settings</strong> เลื่อนลงมาล่างสุด กดไอคอนเว็บ <code class="bg-white px-1.5 py-0.5 rounded border">&lt;/&gt;</code> เพื่อสร้าง Web App</li>
+            <li>คัดลอกโค้ดส่วน <code class="bg-white px-1.5 py-0.5 rounded border">const firebaseConfig = { ... };</code> มาวางในช่องด้านล่างนี้แล้วกดเชื่อมต่อได้เลย</li>
+          </ol>
+        </details>
+
+        <!-- Config Input -->
+        <div class="space-y-2">
+          <label class="block text-xs font-display font-bold text-slate-700">
+            วางโค้ด <code class="text-emerald-700">firebaseConfig</code> ที่นี่ (รองรับทั้งโค้ด JS Object หรือ JSON)
+          </label>
+          <textarea id="firebase-config-input" rows="5" placeholder='ตัวอย่าง:
+const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "takraw-2569.firebaseapp.com",
+  databaseURL: "https://takraw-2569-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "takraw-2569"
+};' class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="saveAndConnectFirebase()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-1.5">
+              <i data-lucide="plug-zap" class="w-4 h-4"></i>
+              <span>บันทึกและเชื่อมต่อ Firebase</span>
+            </button>
+            <button onclick="forcePushLocalToCloud()" id="cloud-push-btn" class="hidden px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-display font-semibold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>อัปโหลดข้อมูลเครื่องนี้ขึ้น Cloud</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Magic Sync Link for LINE Group -->
+        <div id="magic-link-section" class="hidden rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-sm text-emerald-950 flex items-center gap-1.5">
+              <i data-lucide="share-2" class="w-4 h-4 text-emerald-600"></i>
+              <span>Magic Sync Link (ส่งเข้ากลุ่ม LINE ให้กรรมการสนามอื่น)</span>
+            </span>
+          </div>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            เมื่อส่งลิงก์นี้เข้ากลุ่ม LINE กรรมการสนาม 1 และสนาม 2 สามารถกดเปิดลิงก์เพื่อเชื่อมต่อฐานข้อมูลเดียวกันได้ทันทีโดยไม่ต้องวางรหัสตั้งค่าใหม่
+          </p>
+          <div class="flex items-center gap-2">
+            <input type="text" id="magic-sync-url-input" readonly class="flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-mono text-slate-700" />
+            <button onclick="copyMagicSyncLink()" class="px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-display font-bold text-xs shrink-0 shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>คัดลอกลิงก์</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Local File Backup & Restore -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <span class="block text-xs font-display font-bold text-slate-700">สำรองข้อมูลเป็นไฟล์เก็บไว้ในเครื่อง / กลุ่ม LINE (.json)</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-display font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>ดาวน์โหลดไฟล์สำรอง (.json)</span>
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-display font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>นำเข้าไฟล์กู้คืนข้อมูล (.json)</span>
+              <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+            </label>
+            <button onclick="resetAllSystemConfirm()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-display font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>รีเซ็ตข้อมูลเริ่มต้น</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SMART REFEREE PICKER ==================== -->
+  <div id="smart-ref-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="srp-match-meta" class="text-xs font-display font-semibold text-amber-400">ระบบวิเคราะห์ความเหมาะสมกรรมการ</span>
+          <h3 id="srp-match-title" class="font-display font-bold text-lg">แนะนำกรรมการตัดสินรายคู่</h3>
+        </div>
+        <button onclick="closeSmartRefPicker()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3 max-h-[75vh] overflow-y-auto" id="srp-list-container">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="applyTopTwoRecommendedRefs()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-display font-bold shadow transition flex items-center gap-1.5">
+          <i data-lucide="check-check" class="w-4 h-4"></i>
+          <span>เลือกอันดับ 1 และ 2 อัตโนมัติ</span>
+        </button>
+        <button onclick="closeSmartRefPicker()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-display font-semibold">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION DIALOG ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="help-circle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-900">ยืนยันการทำรายการ</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-0.5">คุณต้องการดำเนินการต่อใช่หรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-display font-semibold">
+          ยกเลิก
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-display font-semibold shadow">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. MASTER TOURNAMENT DATA (FROM OFFICIAL PROGRAM 2569)
+    // =========================================================================
+    const SCHOOLS = [
+      'โนนสูงโนนโฮมวิทยา',
+      'บ้านหนองคู',
+      'รัชมังคลาภิเษกบ้านโนนป่าเลา',
+      'ชุมชนบ้านปลาขาว',
+      'บ้านยางกลาง',
+      'บ้านคำกลาง',
+      'บ้านเก่าขาม',
+      'บ้านหนองทัพ'
+    ];
+
+    const GROUPS_DATA = {
+      men: {
+        A: ['โนนสูงโนนโฮมวิทยา', 'บ้านหนองคู', 'รัชมังคลาภิเษกบ้านโนนป่าเลา', 'ชุมชนบ้านปลาขาว'],
+        B: ['บ้านยางกลาง', 'บ้านคำกลาง', 'บ้านเก่าขาม', 'บ้านหนองทัพ']
+      },
+      women: {
+        A: ['บ้านหนองทัพ', 'บ้านเก่าขาม', 'บ้านยางกลาง', 'รัชมังคลาภิเษกบ้านโนนป่าเลา'],
+        B: ['บ้านคำกลาง', 'บ้านหนองคู', 'โนนสูงโนนโฮมวิทยา', 'ชุมชนบ้านปลาขาว']
+      }
+    };
+
+    const REFEREES = [
+      { id: 'ref-1', name: 'นายพีระพงษ์ วิลามาศ', school: 'ชุมชนบ้านปลาขาว', role: 'ประธานกรรมการ' },
+      { id: 'ref-2', name: 'นายจิระพล เฮ้ามาชัย', school: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', role: 'กรรมการ' },
+      { id: 'ref-3', name: 'นายนพรัตน์ หงษ์ศรี', school: 'บ้านหนองทัพ', role: 'กรรมการ' },
+      { id: 'ref-4', name: 'นายเอกวิน ขุมคำ', school: 'โนนสูงโนนโฮมวิทยา', role: 'กรรมการ' },
+      { id: 'ref-5', name: 'นายอนุชิต แหวนหล่อ', school: 'บ้านคำกลาง', role: 'กรรมการ' },
+      { id: 'ref-6', name: 'นายสุวัฒน์ นิรมล', school: 'ชุมชนบ้านปลาขาว', role: 'กรรมการและเลขานุการ' }
+    ];
+
+    const INSPECTION_ITEMS = [
+      { id: 'chk-lines', label: 'เส้นสนามแข่งขัน (กว้าง 6.10 ม. ยาว 13.40 ม.) ชัดเจนสมบูรณ์' },
+      { id: 'chk-net', label: 'ความสูงตาข่าย (ชาย 1.52 ม. / หญิง 1.42 ม.) และเสาตาข่ายมั่นคงปลอดภัย' },
+      { id: 'chk-surface', label: 'พื้นสนามเรียบ สะอาด ไม่มีสิ่งกีดขวางหรือน้ำขังเสี่ยงต่อการลื่นล้ม' },
+      { id: 'chk-ball', label: 'ลูกตะกร้อมาตรฐานการแข่งขัน พร้อมลูกสำรองประจำสนามครบถ้วน' },
+      { id: 'chk-table', label: 'โต๊ะกรรมการ ป้ายคะแนน นกหวีด และใบบันทึกผลการแข่งขันพร้อมใช้งาน' }
+    ];
+
+    function createInitialMatches() {
+      const menRaw = [
+        { no: 1, date: '7 ธ.ค. 2569', time: '08.30-09.10', teamA: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย เอ' },
+        { no: 2, date: '7 ธ.ค. 2569', time: '10.40-11.20', teamA: 'โนนสูงโนนโฮมวิทยา', teamB: 'บ้านหนองคู', round: 'สาย เอ' },
+        { no: 3, date: '7 ธ.ค. 2569', time: '11.20-12.00', teamA: 'บ้านเก่าขาม', teamB: 'บ้านหนองทัพ', round: 'สาย บี' },
+        { no: 4, date: '7 ธ.ค. 2569', time: '13.00-13.40', teamA: 'บ้านยางกลาง', teamB: 'บ้านคำกลาง', round: 'สาย บี' },
+        { no: 5, date: '7 ธ.ค. 2569', time: '15.10-15.50', teamA: 'โนนสูงโนนโฮมวิทยา', teamB: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', round: 'สาย เอ' },
+        { no: 6, date: '8 ธ.ค. 2569', time: '08.30-09.10', teamA: 'บ้านคำกลาง', teamB: 'บ้านหนองทัพ', round: 'สาย บี' },
+        { no: 7, date: '8 ธ.ค. 2569', time: '10.50-11.30', teamA: 'โนนสูงโนนโฮมวิทยา', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย เอ' },
+        { no: 8, date: '8 ธ.ค. 2569', time: '13.00-13.40', teamA: 'บ้านคำกลาง', teamB: 'บ้านเก่าขาม', round: 'สาย บี' },
+        { no: 9, date: '8 ธ.ค. 2569', time: '14.10-14.50', teamA: 'บ้านยางกลาง', teamB: 'บ้านหนองทัพ', round: 'สาย บี' },
+        { no: 10, date: '8 ธ.ค. 2569', time: '15.20-16.00', teamA: 'บ้านยางกลาง', teamB: 'บ้านเก่าขาม', round: 'สาย บี' },
+        { no: 11, date: '9 ธ.ค. 2569', time: '08.30-09.10', teamA: 'บ้านหนองคู', teamB: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', round: 'สาย เอ' },
+        { no: 12, date: '9 ธ.ค. 2569', time: '13.00-13.40', teamA: 'บ้านหนองคู', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย เอ' },
+        { no: 13, date: '9 ธ.ค. 2569', time: '14.10-14.50', teamA: 'ที่ 1 สาย บี', teamB: 'ที่ 2 สาย เอ', round: 'รอบรองฯ' },
+        { no: 14, date: '9 ธ.ค. 2569', time: '15.20-16.00', teamA: 'ที่ 1 สาย เอ', teamB: 'ที่ 2 สาย บี', round: 'รอบรองฯ' },
+        { no: 15, date: '10 ธ.ค. 2569', time: '13.00-13.40', teamA: 'ทีมชนะคู่ที่ 14', teamB: 'ทีมชนะคู่ที่ 13', round: 'ชิงชนะเลิศ' },
+        { no: 16, date: '10 ธ.ค. 2569', time: '14.00-14.40', teamA: 'บ้านเก่าขาม', teamB: 'ชุมชนบ้านปลาขาว', round: 'มัธยม' }
+      ];
+
+      const womenRaw = [
+        { no: 1, date: '7 ธ.ค. 2569', time: '08.30-09.10', teamA: 'บ้านเก่าขาม', teamB: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', round: 'สาย เอ' },
+        { no: 2, date: '7 ธ.ค. 2569', time: '09.10-09.50', teamA: 'บ้านหนองคู', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย บี' },
+        { no: 3, date: '7 ธ.ค. 2569', time: '09.50-10.30', teamA: 'บ้านยางกลาง', teamB: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', round: 'สาย เอ' },
+        { no: 4, date: '7 ธ.ค. 2569', time: '11.10-11.50', teamA: 'บ้านคำกลาง', teamB: 'โนนสูงโนนโฮมวิทยา', round: 'สาย บี' },
+        { no: 5, date: '7 ธ.ค. 2569', time: '13.45-14.25', teamA: 'บ้านหนองทัพ', teamB: 'บ้านเก่าขาม', round: 'สาย เอ' },
+        { no: 6, date: '7 ธ.ค. 2569', time: '15.10-15.50', teamA: 'บ้านคำกลาง', teamB: 'บ้านหนองคู', round: 'สาย บี' },
+        { no: 7, date: '8 ธ.ค. 2569', time: '08.30-09.10', teamA: 'บ้านคำกลาง', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย บี' },
+        { no: 8, date: '8 ธ.ค. 2569', time: '09.40-10.20', teamA: 'โนนสูงโนนโฮมวิทยา', teamB: 'ชุมชนบ้านปลาขาว', round: 'สาย บี' },
+        { no: 9, date: '8 ธ.ค. 2569', time: '10.40-11.20', teamA: 'บ้านเก่าขาม', teamB: 'บ้านยางกลาง', round: 'สาย เอ' },
+        { no: 10, date: '8 ธ.ค. 2569', time: '13.00-13.40', teamA: 'บ้านหนองทัพ', teamB: 'บ้านยางกลาง', round: 'สาย เอ' },
+        { no: 11, date: '8 ธ.ค. 2569', time: '13.45-14.25', teamA: 'บ้านหนองคู', teamB: 'โนนสูงโนนโฮมวิทยา', round: 'สาย บี' },
+        { no: 12, date: '8 ธ.ค. 2569', time: '15.00-15.40', teamA: 'บ้านหนองทัพ', teamB: 'รัชมังคลาภิเษกบ้านโนนป่าเลา', round: 'สาย เอ' },
+        { no: 13, date: '9 ธ.ค. 2569', time: '09.40-10.20', teamA: 'ที่ 1 สาย บี', teamB: 'ที่ 2 สาย เอ', round: 'รอบรองฯ' },
+        { no: 14, date: '9 ธ.ค. 2569', time: '10.25-11.05', teamA: 'ที่ 1 สาย เอ', teamB: 'ที่ 2 สาย บี', round: 'รอบรองฯ' },
+        { no: 15, date: '10 ธ.ค. 2569', time: '13.00-13.40', teamA: 'บ้านเก่าขาม', teamB: 'ชุมชนบ้านปลาขาว', round: 'มัธยม' },
+        { no: 16, date: '10 ธ.ค. 2569', time: '14.55-15.35', teamA: 'ทีมชนะคู่ที่ 14', teamB: 'ทีมชนะคู่ที่ 13', round: 'ชิงชนะเลิศ' }
+      ];
+
+      const mapMatch = (m, gender) => ({
+        id: `${gender}-${m.no}`,
+        matchNo: m.no,
+        gender,
+        court: gender === 'men' ? 'สนามตะกร้อ 1' : 'สนามตะกร้อ 2',
+        date: m.date,
+        time: m.time,
+        teamA: m.teamA,
+        teamB: m.teamB,
+        round: m.round,
+        status: 'upcoming',
+        setsA: [0, 0, 0],
+        setsB: [0, 0, 0],
+        refMain: '',
+        refLine: '',
+        note: ''
+      });
+
+      return [
+        ...menRaw.map(m => mapMatch(m, 'men')),
+        ...womenRaw.map(m => mapMatch(m, 'women'))
+      ];
+    }
+
+    function createInitialInspections() {
+      const dates = ['7 ธ.ค. 2569', '8 ธ.ค. 2569', '9 ธ.ค. 2569', '10 ธ.ค. 2569'];
+      const obj = {};
+      dates.forEach(d => {
+        obj[d] = {
+          court1: { checks: {}, inspector: '', status: 'pending' },
+          court2: { checks: {}, inspector: '', status: 'pending' }
+        };
+      });
+      return obj;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE (LOCALSTORAGE + FIREBASE CLOUD SYNC)
+    // =========================================================================
+    const STORAGE_KEY = 'ykk_takraw_2569_state_v1';
+    const FB_CONFIG_KEY = 'ykk_takraw_2569_fb_config_v1';
+    const FB_DB_PATH = 'ykk_takraw_2569_tournament';
+
+    let appState = {
+      matches: createInitialMatches(),
+      inspections: createInitialInspections(),
+      updatedAt: 0
+    };
+
+    let firebaseState = {
+      config: null,
+      connected: false,
+      dbRef: null,
+      isApplyingRemote: false
+    };
+
+    let uiState = {
+      activeTab: 'dashboard',
+      scheduleCategory: 'men',
+      standingsGender: 'men'
+    };
+
+    // Live Scoreboard State
+    let sbState = {
+      matchId: 'men-1',
+      swapped: false, // false: Left=teamA, Right=teamB | true: Left=teamB, Right=teamA
+      activeSet: 1, // 1, 2, 3
+      pointsPerSet: 15, // 15 or 21
+      setsA: [0, 0, 0],
+      setsB: [0, 0, 0],
+      initialServerSide: 'left', // 'left' | 'right' at 0-0
+      server: 'left', // 'left' | 'right'
+      pointHistory: { 1: [], 2: [], 3: [] }, // array of 'left' | 'right' who scored each point
+      timeoutSeconds: 60,
+      timeoutInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.matches && Array.isArray(parsed.matches) && parsed.matches.length === 32) {
+            appState.matches = parsed.matches;
+          }
+          if (parsed.inspections) {
+            appState.inspections = { ...createInitialInspections(), ...parsed.inspections };
+          }
+          if (parsed.updatedAt) {
+            appState.updatedAt = parsed.updatedAt;
+          }
+        }
+      } catch (e) {
+        console.error('Error loading LocalStorage:', e);
+      }
+    }
+
+    function updateConnectionBadgeUI() {
+      const indicator = document.getElementById('save-indicator');
+      if (indicator) {
+        if (firebaseState.connected) {
+          indicator.className = 'flex items-center gap-1.5 text-emerald-200 bg-emerald-950/90 hover:bg-emerald-900 px-3 py-1.5 rounded-xl border border-emerald-500/50 transition cursor-pointer';
+          indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Cloud Sync ออนไลน์ (ซิงก์เรียลไทม์)</span><i data-lucide="settings" class="w-3.5 h-3.5 text-emerald-300 ml-0.5"></i>`;
+        } else {
+          indicator.className = 'flex items-center gap-1.5 text-amber-200 bg-slate-800/90 hover:bg-slate-800 px-3 py-1.5 rounded-xl border border-amber-500/40 transition cursor-pointer';
+          indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>โหมดออฟไลน์ (บันทึกในเครื่อง)</span><i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400 ml-0.5"></i>`;
+        }
+      }
+
+      // Update Cloud Sync Modal UI if open
+      const statusBox = document.getElementById('cloud-modal-status-box');
+      const statusDot = document.getElementById('cloud-modal-dot');
+      const statusTitle = document.getElementById('cloud-modal-status-title');
+      const statusDesc = document.getElementById('cloud-modal-status-desc');
+      const discBtn = document.getElementById('cloud-disconnect-btn');
+      const pushBtn = document.getElementById('cloud-push-btn');
+      const magicSec = document.getElementById('magic-link-section');
+      const magicInput = document.getElementById('magic-sync-url-input');
+
+      if (statusBox) {
+        if (firebaseState.connected && firebaseState.config) {
+          statusBox.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-300 flex items-center justify-between gap-3';
+          statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-ping shrink-0';
+          statusTitle.textContent = `สถานะ: เชื่อมต่อ Cloud Sync สำเร็จ (${firebaseState.config.projectId || 'Firebase'})`;
+          statusDesc.textContent = 'ข้อมูลคะแนนและตารางกรรมการซิงก์อัตโนมัติทุกเครื่องแบบเรียลไทม์';
+          discBtn.classList.remove('hidden');
+          pushBtn.classList.remove('hidden');
+          magicSec.classList.remove('hidden');
+          magicInput.value = buildMagicSyncUrl(firebaseState.config);
+        } else {
+          statusBox.className = 'rounded-2xl p-4 border bg-amber-50 border-amber-200 flex items-center justify-between gap-3';
+          statusDot.className = 'w-3 h-3 rounded-full bg-amber-500 shrink-0';
+          statusTitle.textContent = 'สถานะ: โหมดออฟไลน์ (บันทึกในเครื่องนี้เท่านั้น)';
+          statusDesc.textContent = 'เชื่อมต่อ Firebase เพื่อให้สนาม 1 และสนาม 2 ซิงก์คะแนนข้ามเครื่องได้ทันที';
+          discBtn.classList.add('hidden');
+          pushBtn.classList.add('hidden');
+          magicSec.classList.add('hidden');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function saveState() {
+      try {
+        appState.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateConnectionBadgeUI();
+
+        // Sync to Firebase Realtime Database if connected and not currently applying remote update
+        if (firebaseState.connected && firebaseState.dbRef && !firebaseState.isApplyingRemote) {
+          firebaseState.dbRef.set(appState).catch(err => {
+            console.error('Firebase write error:', err);
+            showToast('ซิงก์ขึ้น Cloud ไม่สำเร็จ (บันทึกในเครื่องแล้ว)', 'warning');
+          });
+        }
+      } catch (e) {
+        console.error('Error saving state:', e);
+        showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+      }
+    }
+
+    // Parse either valid JSON or JS object snippet copied from Firebase Console
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      let cleaned = rawText.trim();
+      // Extract object block between first { and last }
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      // Remove JS comments
+      cleaned = cleaned.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      // Quote unquoted keys: apiKey: "..." -> "apiKey": "..."
+      cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+      // Convert single quotes to double quotes
+      cleaned = cleaned.replace(/'/g, '"');
+      // Remove trailing commas
+      cleaned = cleaned.replace(/,\s*}/g, '}');
+
+      const obj = JSON.parse(cleaned);
+      if (!obj.apiKey || !obj.databaseURL) {
+        throw new Error('ข้อมูลต้องมี apiKey และ databaseURL (จาก Realtime Database)');
+      }
+      return obj;
+    }
+
+    function initFirebaseFromConfig(configObj, isInitialSetup = false) {
+      try {
+        if (!window.firebase) {
+          showToast('ไม่สามารถโหลด Firebase SDK ได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
+          return false;
+        }
+
+        // Delete existing Firebase app if reconnecting
+        if (firebase.apps && firebase.apps.length > 0) {
+          firebase.apps.forEach(app => app.delete());
+        }
+
+        firebase.initializeApp(configObj);
+        const db = firebase.database();
+        const ref = db.ref(FB_DB_PATH);
+
+        firebaseState.config = configObj;
+        firebaseState.dbRef = ref;
+
+        // Monitor connection state
+        db.ref('.info/connected').on('value', (snap) => {
+          firebaseState.connected = !!snap.val();
+          updateConnectionBadgeUI();
+        });
+
+        // Listen for real-time updates from other devices
+        ref.on('value', (snapshot) => {
+          const remoteData = snapshot.val();
+          if (remoteData && remoteData.matches && Array.isArray(remoteData.matches) && remoteData.matches.length === 32) {
+            if ((remoteData.updatedAt || 0) > (appState.updatedAt || 0)) {
+              firebaseState.isApplyingRemote = true;
+              appState.matches = remoteData.matches;
+              appState.inspections = { ...createInitialInspections(), ...(remoteData.inspections || {}) };
+              appState.updatedAt = remoteData.updatedAt;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+              // Sync scoreboard if viewing same match
+              const currentSbMatch = appState.matches.find(m => m.id === sbState.matchId);
+              if (currentSbMatch) {
+                sbState.setsA = [...currentSbMatch.setsA];
+                sbState.setsB = [...currentSbMatch.setsB];
+                recalculateAlternatingServe();
+              }
+
+              switchTab(uiState.activeTab);
+              firebaseState.isApplyingRemote = false;
+            }
+          } else if (!remoteData && isInitialSetup) {
+            // Cloud is empty on first setup -> push local data up
+            ref.set(appState);
+          }
+        }, (error) => {
+          console.error('Firebase listener error:', error);
+          showToast('สิทธิ์การเข้าถึง Firebase ถูกปฏิเสธ (กรุณาเปิด Test Mode ใน Realtime Database)', 'error');
+        });
+
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(configObj));
+        updateConnectionBadgeUI();
+        return true;
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        showToast('เชื่อมต่อ Firebase ไม่สำเร็จ: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    function checkUrlOrSavedFirebaseConfig() {
+      // 1. Check URL Hash (#fb=...) for Magic Sync Link
+      try {
+        const hash = window.location.hash;
+        if (hash && hash.includes('fb=')) {
+          const encoded = hash.split('fb=')[1].split('&')[0];
+          const decodedJson = decodeURIComponent(escape(atob(encoded)));
+          const configObj = JSON.parse(decodedJson);
+          if (configObj && configObj.apiKey && configObj.databaseURL) {
+            const ok = initFirebaseFromConfig(configObj, false);
+            if (ok) {
+              showToast('เชื่อมต่อ Cloud Sync จากลิงก์กลุ่มเรียบร้อยแล้ว!');
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Invalid Magic Sync hash:', e);
+      }
+
+      // 2. Check LocalStorage saved config
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_KEY);
+        if (saved) {
+          const configObj = JSON.parse(saved);
+          if (configObj && configObj.apiKey && configObj.databaseURL) {
+            initFirebaseFromConfig(configObj, false);
+          }
+        }
+      } catch (e) {
+        console.warn('Error reading saved Firebase config:', e);
+      }
+    }
+
+    function buildMagicSyncUrl(configObj) {
+      const jsonStr = JSON.stringify(configObj);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      const baseUrl = window.location.href.split('#')[0];
+      return `${baseUrl}#fb=${b64}`;
+    }
+
+    function openCloudSyncModal() {
+      const textarea = document.getElementById('firebase-config-input');
+      if (firebaseState.config) {
+        textarea.value = JSON.stringify(firebaseState.config, null, 2);
+      }
+      updateConnectionBadgeUI();
+      const modal = document.getElementById('cloud-sync-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloud-sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAndConnectFirebase() {
+      const raw = document.getElementById('firebase-config-input').value;
+      try {
+        const configObj = parseFirebaseConfigInput(raw);
+        if (!configObj) {
+          showToast('กรุณาวางโค้ด firebaseConfig ก่อนกดเชื่อมต่อ', 'warning');
+          return;
+        }
+        const ok = initFirebaseFromConfig(configObj, true);
+        if (ok) {
+          showToast('บันทึกการตั้งค่าและเริ่มเชื่อมต่อ Firebase Cloud Sync แล้ว!');
+        }
+      } catch (err) {
+        showToast('รูปแบบโค้ดไม่ถูกต้อง: ' + err.message, 'error');
+      }
+    }
+
+    function forcePushLocalToCloud() {
+      if (!firebaseState.dbRef) return;
+      appState.updatedAt = Date.now();
+      firebaseState.dbRef.set(appState).then(() => {
+        showToast('อัปโหลดข้อมูลทั้งหมดจากเครื่องนี้ขึ้น Cloud เรียบร้อยแล้ว');
+      }).catch(err => {
+        showToast('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
+      });
+    }
+
+    function disconnectFirebase() {
+      openConfirmModal(
+        'ตัดการเชื่อมต่อ Cloud Sync',
+        'ระบบจะหยุดซิงก์ข้อมูลกับ Firebase ชั่วคราวและสลับกลับไปใช้โหมดบันทึกในเครื่องนี้ ข้อมูลเดิมในเครื่องยังคงอยู่ ยืนยันหรือไม่?',
+        () => {
+          if (firebaseState.dbRef) firebaseState.dbRef.off();
+          firebaseState.config = null;
+          firebaseState.connected = false;
+          firebaseState.dbRef = null;
+          localStorage.removeItem(FB_CONFIG_KEY);
+          if (window.location.hash.includes('fb=')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          updateConnectionBadgeUI();
+          showToast('ตัดการเชื่อมต่อ Firebase เรียบร้อยแล้ว');
+        }
+      );
+    }
+
+    function copyMagicSyncLink() {
+      const input = document.getElementById('magic-sync-url-input');
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอก Magic Sync Link ส่งเข้ากลุ่ม LINE เรียบร้อยแล้ว!');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกลิงก์ได้', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPER & CALCULATION FUNCTIONS
+    // =========================================================================
+    function getSetWins(setsA, setsB) {
+      let winA = 0;
+      let winB = 0;
+      for (let i = 0; i < 3; i++) {
+        const a = Number(setsA[i]) || 0;
+        const b = Number(setsB[i]) || 0;
+        if (a > 0 || b > 0) {
+          if (a > b) winA++;
+          else if (b > a) winB++;
+        }
+      }
+      return { winA, winB };
+    }
+
+    function getMatchWinner(match) {
+      if (match.status !== 'completed') return null;
+      const { winA, winB } = getSetWins(match.setsA, match.setsB);
+      if (winA > winB) return { winner: match.teamA, loser: match.teamB, side: 'A', winA, winB };
+      if (winB > winA) return { winner: match.teamB, loser: match.teamA, side: 'B', winA, winB };
+      return null;
+    }
+
+    function formatSetScoresText(match) {
+      if (match.status === 'upcoming') return '-';
+      const parts = [];
+      for (let i = 0; i < 3; i++) {
+        const a = Number(match.setsA[i]) || 0;
+        const b = Number(match.setsB[i]) || 0;
+        if (a > 0 || b > 0 || i < 2) {
+          parts.push(`${a}-${b}`);
+        }
+      }
+      const { winA, winB } = getSetWins(match.setsA, match.setsB);
+      return `${winA}-${winB} (${parts.join(', ')})`;
+    }
+
+    function calculateGroupStandings(gender, groupLetter) {
+      const teams = GROUPS_DATA[gender][groupLetter];
+      const roundLabel = groupLetter === 'A' ? 'สาย เอ' : 'สาย บี';
+      const groupMatches = appState.matches.filter(
+        m => m.gender === gender && m.round === roundLabel && m.status === 'completed'
+      );
+
+      const stats = {};
+      teams.forEach(t => {
+        stats[t] = {
+          team: t,
+          played: 0,
+          won: 0,
+          lost: 0,
+          setsFor: 0,
+          setsAgainst: 0,
+          ptsFor: 0,
+          ptsAgainst: 0,
+          points: 0
+        };
+      });
+
+      groupMatches.forEach(m => {
+        const { winA, winB } = getSetWins(m.setsA, m.setsB);
+        const ptsA = m.setsA.reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const ptsB = m.setsB.reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+        if (stats[m.teamA]) {
+          stats[m.teamA].played++;
+          stats[m.teamA].setsFor += winA;
+          stats[m.teamA].setsAgainst += winB;
+          stats[m.teamA].ptsFor += ptsA;
+          stats[m.teamA].ptsAgainst += ptsB;
+          if (winA > winB) {
+            stats[m.teamA].won++;
+            stats[m.teamA].points += 2;
+          } else if (winB > winA) {
+            stats[m.teamA].lost++;
+            stats[m.teamA].points += 1;
+          }
+        }
+
+        if (stats[m.teamB]) {
+          stats[m.teamB].played++;
+          stats[m.teamB].setsFor += winB;
+          stats[m.teamB].setsAgainst += winA;
+          stats[m.teamB].ptsFor += ptsB;
+          stats[m.teamB].ptsAgainst += ptsA;
+          if (winB > winA) {
+            stats[m.teamB].won++;
+            stats[m.teamB].points += 2;
+          } else if (winA > winB) {
+            stats[m.teamB].lost++;
+            stats[m.teamB].points += 1;
+          }
+        }
+      });
+
+      return Object.values(stats).sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        const setDiffA = a.setsFor - a.setsAgainst;
+        const setDiffB = b.setsFor - b.setsAgainst;
+        if (setDiffB !== setDiffA) return setDiffB - setDiffA;
+        const ptsDiffA = a.ptsFor - a.ptsAgainst;
+        const ptsDiffB = b.ptsFor - b.ptsAgainst;
+        if (ptsDiffB !== ptsDiffA) return ptsDiffB - ptsDiffA;
+        return b.ptsFor - a.ptsFor;
+      });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        warning: 'bg-amber-950 text-amber-100 border-amber-500',
+        error: 'bg-rose-950 text-rose-100 border-rose-500'
+      };
+      const icon = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-triangle' : 'x-circle';
+      const iconColor = type === 'success' ? 'text-emerald-400' : type === 'warning' ? 'text-amber-400' : 'text-rose-400';
+
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type]} text-sm font-medium transition-all duration-300 transform translate-y-0`;
+      el.innerHTML = `
+        <i data-lucide="${icon}" class="w-5 h-5 ${iconColor} shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      container.appendChild(el);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & TAB MANAGEMENT
+    // =========================================================================
+    function switchTab(tabName) {
+      uiState.activeTab = tabName;
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold', 'shadow');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold', 'shadow');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        }
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'schedule') renderSchedule();
+      if (tabName === 'standings') renderStandings();
+      if (tabName === 'scoreboard') renderScoreboardView();
+      if (tabName === 'referees') renderRefereesView();
+      if (tabName === 'report') renderOfficialReport();
+      lucide.createIcons();
+    }
+
+    function goToScheduleFilter(cat) {
+      setScheduleCategory(cat);
+      switchTab('schedule');
+    }
+
+    // =========================================================================
+    // 5. TAB 1: DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const total = appState.matches.length;
+      const completed = appState.matches.filter(m => m.status === 'completed').length;
+      const live = appState.matches.filter(m => m.status === 'live').length;
+      const upcoming = appState.matches.filter(m => m.status === 'upcoming').length;
+      const pct = Math.round((completed / total) * 100);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-completed').textContent = completed;
+      document.getElementById('kpi-live').textContent = live;
+      document.getElementById('kpi-upcoming').textContent = upcoming;
+      document.getElementById('kpi-progress-text').textContent = `ความคืบหน้า ${pct}%`;
+
+      renderCourtCard('men', 'dashboard-court1-card');
+      renderCourtCard('women', 'dashboard-court2-card');
+      renderHallOfFame();
+      renderSchoolsSummary();
+    }
+
+    function renderCourtCard(gender, containerId) {
+      const container = document.getElementById(containerId);
+      const genderMatches = appState.matches.filter(m => m.gender === gender);
+      const liveMatch = genderMatches.find(m => m.status === 'live');
+      const nextMatch = genderMatches.find(m => m.status === 'upcoming');
+      const lastCompleted = [...genderMatches].reverse().find(m => m.status === 'completed');
+
+      const focusMatch = liveMatch || nextMatch || lastCompleted;
+      if (!focusMatch) return;
+
+      const isLive = focusMatch.status === 'live';
+      const isDone = focusMatch.status === 'completed';
+      const { winA, winB } = getSetWins(focusMatch.setsA, focusMatch.setsB);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              ${isLive 
+                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-display font-bold text-xs">
+                    <span class="relative w-2 h-2 rounded-full bg-rose-600 live-dot"></span>กำลังแข่งขัน (LIVE)
+                   </span>`
+                : isDone
+                ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold text-xs">แข่งครบทุกคู่แล้ว</span>`
+                : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-display font-bold text-xs">คู่ถัดไป</span>`
+              }
+              <span class="text-xs font-semibold text-slate-500">คู่ที่ ${focusMatch.matchNo} • ${focusMatch.round}</span>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">${focusMatch.date} | ${focusMatch.time} น.</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <div class="grid grid-cols-11 items-center gap-2 text-center">
+              <div class="col-span-4 text-right">
+                <p class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug">${focusMatch.teamA}</p>
+              </div>
+              <div class="col-span-3">
+                ${focusMatch.status === 'upcoming' 
+                  ? `<span class="inline-block px-3 py-1 rounded-xl bg-white border border-slate-200 font-display font-bold text-slate-500 text-sm">VS</span>`
+                  : `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 text-white font-display font-extrabold text-base">
+                      <span>${winA}</span><span class="text-slate-400 text-xs">:</span><span>${winB}</span>
+                     </div>`
+                }
+              </div>
+              <div class="col-span-4 text-left">
+                <p class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug">${focusMatch.teamB}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="openScoreboardWithMatch('${focusMatch.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-display font-semibold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="tv" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>เปิดป้ายคะแนนสด</span>
+            </button>
+            <button onclick="openMatchModal('${focusMatch.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-display font-semibold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              <span>บันทึกสกอร์ / จัดกรรมการ</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getAwardsSummary() {
+      // Men Primary: Final = men-15, Semis = men-13, men-14
+      const menFinal = getMatchWinner(appState.matches.find(m => m.id === 'men-15'));
+      const menSemi1 = getMatchWinner(appState.matches.find(m => m.id === 'men-13'));
+      const menSemi2 = getMatchWinner(appState.matches.find(m => m.id === 'men-14'));
+
+      // Men Secondary: Final = men-16
+      const menSecFinal = getMatchWinner(appState.matches.find(m => m.id === 'men-16'));
+
+      // Women Primary: Final = women-16, Semis = women-13, women-14
+      const womenFinal = getMatchWinner(appState.matches.find(m => m.id === 'women-16'));
+      const womenSemi1 = getMatchWinner(appState.matches.find(m => m.id === 'women-13'));
+      const womenSemi2 = getMatchWinner(appState.matches.find(m => m.id === 'women-14'));
+
+      // Women Secondary: Final = women-15
+      const womenSecFinal = getMatchWinner(appState.matches.find(m => m.id === 'women-15'));
+
+      return [
+        {
+          category: 'ตะกร้อชาย (ระดับประถมศึกษา)',
+          badgeColor: 'bg-blue-100 text-blue-800',
+          gold: menFinal ? menFinal.winner : 'รอผลการแข่งขันคู่ที่ 15',
+          silver: menFinal ? menFinal.loser : 'รอผลการแข่งขันคู่ที่ 15',
+          bronze: [menSemi1 ? menSemi1.loser : 'ผู้แพ้คู่ที่ 13', menSemi2 ? menSemi2.loser : 'ผู้แพ้คู่ที่ 14']
+        },
+        {
+          category: 'ตะกร้อหญิง (ระดับประถมศึกษา)',
+          badgeColor: 'bg-rose-100 text-rose-800',
+          gold: womenFinal ? womenFinal.winner : 'รอผลการแข่งขันคู่ที่ 16',
+          silver: womenFinal ? womenFinal.loser : 'รอผลการแข่งขันคู่ที่ 16',
+          bronze: [womenSemi1 ? womenSemi1.loser : 'ผู้แพ้คู่ที่ 13', womenSemi2 ? womenSemi2.loser : 'ผู้แพ้คู่ที่ 14']
+        },
+        {
+          category: 'ตะกร้อชาย (ระดับมัธยมศึกษา)',
+          badgeColor: 'bg-indigo-100 text-indigo-800',
+          gold: menSecFinal ? menSecFinal.winner : 'รอผลการแข่งขันคู่ที่ 16',
+          silver: menSecFinal ? menSecFinal.loser : 'รอผลการแข่งขันคู่ที่ 16',
+          bronze: null
+        },
+        {
+          category: 'ตะกร้อหญิง (ระดับมัธยมศึกษา)',
+          badgeColor: 'bg-pink-100 text-pink-800',
+          gold: womenSecFinal ? womenSecFinal.winner : 'รอผลการแข่งขันคู่ที่ 15',
+          silver: womenSecFinal ? womenSecFinal.loser : 'รอผลการแข่งขันคู่ที่ 15',
+          bronze: null
+        }
+      ];
+    }
+
+    function renderHallOfFame() {
+      const grid = document.getElementById('hall-of-fame-grid');
+      const awards = getAwardsSummary();
+
+      grid.innerHTML = awards.map(a => `
+        <div class="rounded-2xl border border-slate-200 p-4 bg-gradient-to-br from-white to-slate-50/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-display font-bold ${a.badgeColor}">${a.category}</span>
+          </div>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between bg-amber-50/90 border border-amber-200/80 px-3 py-2 rounded-xl">
+              <span class="font-display font-bold text-amber-800 flex items-center gap-1.5">
+                <span>🥇</span> ชนะเลิศ
+              </span>
+              <span class="font-display font-bold text-slate-900">${a.gold}</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-100/90 border border-slate-200 px-3 py-2 rounded-xl">
+              <span class="font-display font-semibold text-slate-700 flex items-center gap-1.5">
+                <span>🥈</span> รองชนะเลิศอันดับ 1
+              </span>
+              <span class="font-semibold text-slate-800">${a.silver}</span>
+            </div>
+            ${a.bronze ? `
+              <div class="flex items-start justify-between bg-orange-50/60 border border-orange-200/60 px-3 py-2 rounded-xl gap-2">
+                <span class="font-display font-semibold text-orange-800 flex items-center gap-1.5 shrink-0">
+                  <span>🥉</span> รองชนะเลิศอันดับ 2 ร่วม
+                </span>
+                <span class="font-medium text-slate-700 text-right">${a.bronze.join(' / ')}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSchoolsSummary() {
+      const grid = document.getElementById('schools-summary-grid');
+      grid.innerHTML = SCHOOLS.map((school, idx) => {
+        const played = appState.matches.filter(m => m.status === 'completed' && (m.teamA === school || m.teamB === school)).length;
+        const wins = appState.matches.filter(m => {
+          const res = getMatchWinner(m);
+          return res && res.winner === school;
+        }).length;
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white transition flex flex-col justify-between">
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-md bg-emerald-600 text-white font-display font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+              <span class="font-display font-semibold text-xs sm:text-sm text-slate-800 leading-tight">${school}</span>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+              <span>แข่งแล้ว: <strong class="text-slate-700">${played}</strong></span>
+              <span>ชนะ: <strong class="text-emerald-600">${wins}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. TAB 2: SCHEDULE & MATCH LIST
+    // =========================================================================
+    function initFilterOptions() {
+      const schoolSelect = document.getElementById('filter-school');
+      SCHOOLS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        schoolSelect.appendChild(opt);
+      });
+    }
+
+    function setScheduleCategory(cat) {
+      uiState.scheduleCategory = cat;
+      document.querySelectorAll('.sched-cat-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-blue-800', 'text-rose-800', 'text-slate-900', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`subtab-${cat}`);
+      activeBtn.classList.remove('text-slate-600');
+      activeBtn.classList.add('bg-white', 'shadow-sm', cat === 'men' ? 'text-blue-800' : cat === 'women' ? 'text-rose-800' : 'text-slate-900');
+      renderSchedule();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-date').value = 'ALL';
+      document.getElementById('filter-school').value = 'ALL';
+      document.getElementById('filter-round').value = 'ALL';
+      document.getElementById('filter-status').value = 'ALL';
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const cat = uiState.scheduleCategory;
+      const fDate = document.getElementById('filter-date').value;
+      const fSchool = document.getElementById('filter-school').value;
+      const fRound = document.getElementById('filter-round').value;
+      const fStatus = document.getElementById('filter-status').value;
+
+      // Render Group Reference Banner
+      const refBanner = document.getElementById('group-reference-banner');
+      if (cat === 'men' || cat === 'women') {
+        const gData = GROUPS_DATA[cat];
+        refBanner.classList.remove('hidden');
+        refBanner.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-start gap-2.5 text-xs">
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-display font-bold shrink-0">สาย เอ</span>
+            <span class="text-slate-700 leading-relaxed">${gData.A.map((t, i) => `<strong>${i+1}.</strong> ${t}`).join(' &nbsp; ')}</span>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-start gap-2.5 text-xs">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-display font-bold shrink-0">สาย บี</span>
+            <span class="text-slate-700 leading-relaxed">${gData.B.map((t, i) => `<strong>${i+1}.</strong> ${t}`).join(' &nbsp; ')}</span>
+          </div>
+        `;
+      } else {
+        refBanner.classList.add('hidden');
+      }
+
+      // Filter Matches
+      let filtered = appState.matches.filter(m => {
+        if (cat !== 'all' && m.gender !== cat) return false;
+        if (fDate !== 'ALL' && m.date !== fDate) return false;
+        if (fSchool !== 'ALL' && m.teamA !== fSchool && m.teamB !== fSchool) return false;
+        if (fRound !== 'ALL' && m.round !== fRound) return false;
+        if (fStatus !== 'ALL' && m.status !== fStatus) return false;
+        return true;
+      });
+
+      // Sort by Date then Time if viewing all
+      if (cat === 'all') {
+        const dateOrder = { '7 ธ.ค. 2569': 1, '8 ธ.ค. 2569': 2, '9 ธ.ค. 2569': 3, '10 ธ.ค. 2569': 4 };
+        filtered.sort((a, b) => {
+          if (dateOrder[a.date] !== dateOrder[b.date]) return dateOrder[a.date] - dateOrder[b.date];
+          return a.time.localeCompare(b.time);
+        });
+      }
+
+      const container = document.getElementById('schedule-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+            <p class="font-display font-semibold text-slate-600">ไม่พบรายการแข่งขันตามเงื่อนไขที่เลือก</p>
+            <button onclick="resetFilters()" class="mt-3 text-xs text-emerald-600 font-semibold underline">ล้างตัวกรองทั้งหมด</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const { winA, winB } = getSetWins(m.setsA, m.setsB);
+        const winnerObj = getMatchWinner(m);
+        const isMen = m.gender === 'men';
+
+        const statusBadge = m.status === 'completed'
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold text-[11px]">จบการแข่งขัน</span>`
+          : m.status === 'live'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-display font-bold text-[11px]"><span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span>กำลังแข่ง</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-display font-medium text-[11px]">รอแข่งขัน</span>`;
+
+        const roundBadgeColor = m.round.includes('ชิง') || m.round === 'มัธยม'
+          ? 'bg-amber-100 text-amber-900 border-amber-300'
+          : m.round === 'รอบรองฯ'
+          ? 'bg-purple-100 text-purple-900 border-purple-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+        // Check conflict if referee assigned
+        const conflictInfo = checkMatchRefConflict(m);
+        const topRecs = getRecommendedRefereesForMatch(m).filter(r => r.eligible);
+        const bestRecName = topRecs[0] ? topRecs[0].ref.name.replace('นาย', '') : '-';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${m.status === 'live' ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'} hover:border-emerald-400 transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              
+              <!-- Left: Meta Info -->
+              <div class="flex flex-wrap items-center gap-2 lg:w-64 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg font-display font-bold text-xs ${isMen ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                  ${isMen ? 'ชาย' : 'หญิง'} • คู่ที่ ${m.matchNo}
+                </span>
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-display font-semibold ${roundBadgeColor}">
+                  ${m.round}
+                </span>
+                <div class="w-full text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                  <span>📅 ${m.date}</span>
+                  <span>⏰ ${m.time} น.</span>
+                  <span class="text-slate-400">(${m.court})</span>
+                </div>
+              </div>
+
+              <!-- Center: Matchup & Score -->
+              <div class="flex-1 grid grid-cols-11 items-center gap-2 bg-slate-50/90 rounded-xl px-3 py-2.5 border border-slate-100">
+                <div class="col-span-4 text-right">
+                  <span class="font-display text-xs sm:text-sm ${winnerObj?.side === 'A' ? 'font-extrabold text-emerald-700' : 'font-semibold text-slate-800'}">
+                    ${winnerObj?.side === 'A' ? '🏆 ' : ''}${m.teamA}
+                  </span>
+                </div>
+                
+                <div class="col-span-3 text-center">
+                  ${m.status === 'upcoming'
+                    ? `<span class="text-xs font-display font-bold text-slate-400">พบกับ</span>`
+                    : `<div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-display font-bold text-sm">
+                          ${winA} - ${winB}
+                        </span>
+                        <div class="text-[11px] text-slate-500 font-medium mt-0.5">
+                          (${m.setsA[0]}-${m.setsB[0]}, ${m.setsA[1]}-${m.setsB[1]}${(m.setsA[2] > 0 || m.setsB[2] > 0) ? `, ${m.setsA[2]}-${m.setsB[2]}` : ''})
+                        </div>
+                       </div>`
+                  }
+                </div>
+
+                <div class="col-span-4 text-left">
+                  <span class="font-display text-xs sm:text-sm ${winnerObj?.side === 'B' ? 'font-extrabold text-emerald-700' : 'font-semibold text-slate-800'}">
+                    ${m.teamB}${winnerObj?.side === 'B' ? ' 🏆' : ''}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Right: Status, Referee & Actions -->
+              <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-2 lg:w-80 shrink-0">
+                <div class="flex flex-col items-start lg:items-end gap-1">
+                  ${statusBadge}
+                  ${m.refMain 
+                    ? `<span class="text-[11px] ${conflictInfo ? 'text-rose-600 font-bold' : 'text-slate-600 font-medium'} truncate max-w-[185px]" title="หลัก: ${m.refMain} / ผู้ช่วย: ${m.refLine || '-'}">
+                        ${conflictInfo ? '⚠️ ' : '👨‍⚖️ '}${m.refMain.replace('นาย', '')}${m.refLine ? ' + ' + m.refLine.replace('นาย', '').split(' ')[0] : ''}
+                       </span>`
+                    : `<span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80 font-medium truncate max-w-[185px]" title="ระบบแนะนำ: ${bestRecName}">
+                        ⭐ แนะนำ: ${bestRecName}
+                       </span>`
+                  }
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openScoreboardWithMatch('${m.id}')" title="เปิดป้ายคะแนนสด" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
+                    <i data-lucide="tv" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="openMatchModal('${m.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-display font-semibold shadow-sm transition flex items-center gap-1">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    <span>บันทึกผล</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. TAB 3: STANDINGS & KNOCKOUT BRACKET
+    // =========================================================================
+    function setStandingsGender(gender) {
+      uiState.standingsGender = gender;
+      const btnMen = document.getElementById('stand-btn-men');
+      const btnWomen = document.getElementById('stand-btn-women');
+      if (gender === 'men') {
+        btnMen.classList.add('bg-white', 'text-blue-800', 'shadow-sm');
+        btnMen.classList.remove('text-slate-600');
+        btnWomen.classList.remove('bg-white', 'text-rose-800', 'shadow-sm');
+        btnWomen.classList.add('text-slate-600');
+      } else {
+        btnWomen.classList.add('bg-white', 'text-rose-800', 'shadow-sm');
+        btnWomen.classList.remove('text-slate-600');
+        btnMen.classList.remove('bg-white', 'text-blue-800', 'shadow-sm');
+        btnMen.classList.add('text-slate-600');
+      }
+      renderStandings();
+    }
+
+    function renderStandings() {
+      const gender = uiState.standingsGender;
+      const standA = calculateGroupStandings(gender, 'A');
+      const standB = calculateGroupStandings(gender, 'B');
+
+      const container = document.getElementById('standings-tables-container');
+      container.innerHTML = [
+        { label: 'สาย เอ (Group A)', rows: standA, headerBg: 'from-emerald-800 to-emerald-900' },
+        { label: 'สาย บี (Group B)', rows: standB, headerBg: 'from-slate-800 to-slate-900' }
+      ].map(group => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r ${group.headerBg} px-5 py-3.5 text-white flex items-center justify-between">
+            <h3 class="font-display font-bold text-base">${group.label} — ${gender === 'men' ? 'ตะกร้อชาย' : 'ตะกร้อหญิง'}</h3>
+            <span class="text-xs text-white/80">อันดับ 1-2 เข้ารอบรองฯ</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-display border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3 text-center w-10">#</th>
+                  <th class="py-3 px-3">โรงเรียน</th>
+                  <th class="py-3 px-2 text-center" title="แข่ง">แข่ง</th>
+                  <th class="py-3 px-2 text-center" title="ชนะ">ชนะ</th>
+                  <th class="py-3 px-2 text-center" title="แพ้">แพ้</th>
+                  <th class="py-3 px-2 text-center" title="เซตได้-เสีย">เซต</th>
+                  <th class="py-3 px-2 text-center" title="ผลต่างเซต">+/- เซต</th>
+                  <th class="py-3 px-2 text-center" title="ผลต่างแต้ม">+/- แต้ม</th>
+                  <th class="py-3 px-3 text-center font-bold text-slate-900 bg-slate-100">คะแนน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${group.rows.map((r, idx) => {
+                  const isQualify = idx < 2;
+                  const setDiff = r.setsFor - r.setsAgainst;
+                  const ptsDiff = r.ptsFor - r.ptsAgainst;
+                  return `
+                    <tr class="${isQualify ? 'bg-emerald-50/40' : ''}">
+                      <td class="py-3 px-3 text-center font-display font-bold">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${isQualify ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">
+                          ${idx + 1}
+                        </span>
+                      </td>
+                      <td class="py-3 px-3 font-display font-semibold text-slate-900">
+                        ${r.team}
+                        ${isQualify ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">เข้ารอบ</span>' : ''}
+                      </td>
+                      <td class="py-3 px-2 text-center font-medium">${r.played}</td>
+                      <td class="py-3 px-2 text-center font-semibold text-emerald-600">${r.won}</td>
+                      <td class="py-3 px-2 text-center text-rose-600">${r.lost}</td>
+                      <td class="py-3 px-2 text-center text-slate-600">${r.setsFor}-${r.setsAgainst}</td>
+                      <td class="py-3 px-2 text-center font-medium ${setDiff > 0 ? 'text-emerald-600' : setDiff < 0 ? 'text-rose-600' : 'text-slate-500'}">
+                        ${setDiff > 0 ? '+' + setDiff : setDiff}
+                      </td>
+                      <td class="py-3 px-2 text-center font-medium ${ptsDiff > 0 ? 'text-emerald-600' : ptsDiff < 0 ? 'text-rose-600' : 'text-slate-500'}">
+                        ${ptsDiff > 0 ? '+' + ptsDiff : ptsDiff}
+                      </td>
+                      <td class="py-3 px-3 text-center font-display font-extrabold text-base text-slate-900 bg-slate-50/80">${r.points}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+
+      renderKnockoutBracket(gender);
+    }
+
+    function autoAdvanceKnockout() {
+      const gender = uiState.standingsGender;
+      const standA = calculateGroupStandings(gender, 'A');
+      const standB = calculateGroupStandings(gender, 'B');
+
+      const top1A = standA[0]?.team || 'ที่ 1 สาย เอ';
+      const top2A = standA[1]?.team || 'ที่ 2 สาย เอ';
+      const top1B = standB[0]?.team || 'ที่ 1 สาย บี';
+      const top2B = standB[1]?.team || 'ที่ 2 สาย บี';
+
+      // Match 13: ที่ 1 สาย บี พบ ที่ 2 สาย เอ
+      const m13 = appState.matches.find(m => m.id === `${gender}-13`);
+      if (m13) {
+        m13.teamA = top1B;
+        m13.teamB = top2A;
+      }
+
+      // Match 14: ที่ 1 สาย เอ พบ ที่ 2 สาย บี
+      const m14 = appState.matches.find(m => m.id === `${gender}-14`);
+      if (m14) {
+        m14.teamA = top1A;
+        m14.teamB = top2B;
+      }
+
+      // Final match: Men is match 15, Women is match 16
+      const finalMatchNo = gender === 'men' ? 15 : 16;
+      const mFinal = appState.matches.find(m => m.id === `${gender}-${finalMatchNo}`);
+      const res13 = getMatchWinner(m13);
+      const res14 = getMatchWinner(m14);
+
+      if (mFinal) {
+        mFinal.teamA = res14 ? res14.winner : 'ทีมชนะคู่ที่ 14';
+        mFinal.teamB = res13 ? res13.winner : 'ทีมชนะคู่ที่ 13';
+      }
+
+      saveState();
+      renderStandings();
+      showToast(`อัปเดตชื่อทีมเข้ารอบรองฯ และรอบชิงฯ (${gender === 'men' ? 'ตะกร้อชาย' : 'ตะกร้อหญิง'}) เรียบร้อยแล้ว`);
+    }
+
+    function renderKnockoutBracket(gender) {
+      const m13 = appState.matches.find(m => m.id === `${gender}-13`);
+      const m14 = appState.matches.find(m => m.id === `${gender}-14`);
+      const finalNo = gender === 'men' ? 15 : 16;
+      const secNo = gender === 'men' ? 16 : 15;
+      const mFinal = appState.matches.find(m => m.id === `${gender}-${finalNo}`);
+      const mSec = appState.matches.find(m => m.id === `${gender}-${secNo}`);
+
+      document.getElementById('bracket-title').textContent = `แผนผังรอบน็อกเอาต์ — ${gender === 'men' ? 'ตะกร้อชาย (สนามตะกร้อ 1)' : 'ตะกร้อหญิง (สนามตะกร้อ 2)'}`;
+
+      const renderMatchBox = (m, titleLabel, accentClass) => {
+        const { winA, winB } = getSetWins(m.setsA, m.setsB);
+        const w = getMatchWinner(m);
+        return `
+          <div onclick="openMatchModal('${m.id}')" class="cursor-pointer rounded-2xl border-2 ${accentClass} bg-white p-4 shadow-sm hover:shadow-md transition space-y-2.5 min-w-[260px]">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-display font-bold text-slate-700">${titleLabel} (คู่ที่ ${m.matchNo})</span>
+              <span class="text-slate-400">${m.date} • ${m.time}</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl ${w?.side === 'A' ? 'bg-emerald-50 border border-emerald-300 font-bold text-emerald-900' : 'bg-slate-50 text-slate-800'}">
+                <span class="text-xs sm:text-sm truncate pr-2">${m.teamA}</span>
+                <span class="font-display font-extrabold text-sm">${m.status === 'upcoming' ? '-' : winA}</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl ${w?.side === 'B' ? 'bg-emerald-50 border border-emerald-300 font-bold text-emerald-900' : 'bg-slate-50 text-slate-800'}">
+                <span class="text-xs sm:text-sm truncate pr-2">${m.teamB}</span>
+                <span class="font-display font-extrabold text-sm">${m.status === 'upcoming' ? '-' : winB}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const container = document.getElementById('knockout-bracket-container');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <!-- Semi Finals -->
+          <div class="space-y-4">
+            <div class="text-xs font-display font-bold text-slate-400 uppercase tracking-wider">รอบรองชนะเลิศ (9 ธ.ค. 2569)</div>
+            ${renderMatchBox(m13, 'รอบรองฯ 1', 'border-purple-200')}
+            ${renderMatchBox(m14, 'รอบรองฯ 2', 'border-purple-200')}
+          </div>
+
+          <!-- Primary Final -->
+          <div class="space-y-4">
+            <div class="text-xs font-display font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1">
+              <i data-lucide="trophy" class="w-4 h-4"></i> รอบชิงชนะเลิศ ประถมศึกษา (10 ธ.ค. 2569)
+            </div>
+            ${renderMatchBox(mFinal, 'ชิงชนะเลิศ (ประถม)', 'border-amber-400 ring-4 ring-amber-50')}
+          </div>
+
+          <!-- Secondary Final -->
+          <div class="space-y-4">
+            <div class="text-xs font-display font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-1">
+              <i data-lucide="medal" class="w-4 h-4"></i> รอบชิงชนะเลิศ มัธยมศึกษา (10 ธ.ค. 2569)
+            </div>
+            ${renderMatchBox(mSec, 'ชิงชนะเลิศ (มัธยม)', 'border-indigo-300')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. TAB 4: LIVE COURT SCOREBOARD & REFEREE TOOL
+    // =========================================================================
+    function renderScoreboardView() {
+      const select = document.getElementById('sb-match-select');
+      const currentVal = sbState.matchId;
+
+      select.innerHTML = appState.matches.map(m => {
+        const gLabel = m.gender === 'men' ? 'ชาย (สนาม 1)' : 'หญิง (สนาม 2)';
+        const statusMark = m.status === 'completed' ? '✅' : m.status === 'live' ? '🔴' : '⏳';
+        return `<option value="${m.id}">${statusMark} [${gLabel}] คู่ที่ ${m.matchNo}: ${m.teamA} พบ ${m.teamB} (${m.date} ${m.time})</option>`;
+      }).join('');
+
+      select.value = currentVal;
+      updateScoreboardUI();
+    }
+
+    function openScoreboardWithMatch(matchId) {
+      sbState.matchId = matchId;
+      loadMatchToScoreboard(false);
+      switchTab('scoreboard');
+    }
+
+    function loadMatchToScoreboard(notify = true) {
+      const select = document.getElementById('sb-match-select');
+      if (select && select.value) {
+        sbState.matchId = select.value;
+      }
+      const match = appState.matches.find(m => m.id === sbState.matchId);
+      if (!match) return;
+
+      sbState.swapped = false;
+      sbState.setsA = [...match.setsA];
+      sbState.setsB = [...match.setsB];
+      
+      // Determine active set
+      if (sbState.setsA[2] > 0 || sbState.setsB[2] > 0) sbState.activeSet = 3;
+      else if (sbState.setsA[1] > 0 || sbState.setsB[1] > 0) sbState.activeSet = 2;
+      else sbState.activeSet = 1;
+
+      sbState.initialServerSide = 'left';
+      sbState.pointHistory = { 1: [], 2: [], 3: [] };
+      recalculateAlternatingServe();
+      updateScoreboardUI();
+      if (notify) showToast(`โหลดข้อมูล คู่ที่ ${match.matchNo} เข้าสู่ป้ายคะแนนแล้ว`);
+    }
+
+    function recalculateAlternatingServe() {
+      const setIdx = sbState.activeSet - 1;
+      const leftSets = sbState.swapped ? sbState.setsB : sbState.setsA;
+      const rightSets = sbState.swapped ? sbState.setsA : sbState.setsB;
+      const totalPoints = (Number(leftSets[setIdx]) || 0) + (Number(rightSets[setIdx]) || 0);
+
+      // 1-Point Alternating Serve Rule: alternates every single point ((scoreA + scoreB) % 2)
+      const isEven = (totalPoints % 2 === 0);
+      if (isEven) {
+        sbState.server = sbState.initialServerSide;
+      } else {
+        sbState.server = sbState.initialServerSide === 'left' ? 'right' : 'left';
+      }
+    }
+
+    function updateScoreboardUI() {
+      const match = appState.matches.find(m => m.id === sbState.matchId);
+      if (!match) return;
+
+      document.getElementById('sb-court-badge').textContent = match.court;
+      document.getElementById('sb-match-info').textContent = `คู่ที่ ${match.matchNo} • ${match.gender === 'men' ? 'ตะกร้อชาย' : 'ตะกร้อหญิง'} (${match.round}) • ${match.date}`;
+
+      const leftName = sbState.swapped ? match.teamB : match.teamA;
+      const rightName = sbState.swapped ? match.teamA : match.teamB;
+      const leftSets = sbState.swapped ? sbState.setsB : sbState.setsA;
+      const rightSets = sbState.swapped ? sbState.setsA : sbState.setsB;
+
+      document.getElementById('sb-name-left').textContent = leftName;
+      document.getElementById('sb-name-right').textContent = rightName;
+      document.getElementById('sb-tbl-name-left').textContent = leftName;
+      document.getElementById('sb-tbl-name-right').textContent = rightName;
+
+      const setIdx = sbState.activeSet - 1;
+      document.getElementById('sb-points-left').textContent = leftSets[setIdx];
+      document.getElementById('sb-points-right').textContent = rightSets[setIdx];
+
+      // Set Buttons Highlight
+      [1, 2, 3].forEach(s => {
+        const btn = document.getElementById(`sb-set-btn-${s}`);
+        if (s === sbState.activeSet) {
+          btn.classList.add('bg-amber-500', 'text-slate-950');
+          btn.classList.remove('text-slate-400', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-slate-950');
+          btn.classList.add('text-slate-400', 'hover:text-white');
+        }
+      });
+
+      // Points-per-Set Rule Highlight
+      [15, 21].forEach(pts => {
+        const rBtn = document.getElementById(`sb-rule-${pts}`);
+        if (rBtn) {
+          if (pts === sbState.pointsPerSet) {
+            rBtn.classList.add('bg-emerald-500', 'text-slate-950');
+            rBtn.classList.remove('text-slate-400', 'hover:text-white');
+          } else {
+            rBtn.classList.remove('bg-emerald-500', 'text-slate-950');
+            rBtn.classList.add('text-slate-400', 'hover:text-white');
+          }
+        }
+      });
+      const ruleLbl = document.getElementById('sb-set-rule-label');
+      if (ruleLbl) {
+        ruleLbl.textContent = `ตารางบันทึกคะแนนรายเซต (ระบบ 2 ใน 3 เซต • ${sbState.pointsPerSet} แต้ม)`;
+      }
+
+      // Set Table
+      document.getElementById('sb-tbl-s1-left').textContent = leftSets[0];
+      document.getElementById('sb-tbl-s2-left').textContent = leftSets[1];
+      document.getElementById('sb-tbl-s3-left').textContent = leftSets[2];
+      document.getElementById('sb-tbl-s1-right').textContent = rightSets[0];
+      document.getElementById('sb-tbl-s2-right').textContent = rightSets[1];
+      document.getElementById('sb-tbl-s3-right').textContent = rightSets[2];
+
+      const { winA: winLeft, winB: winRight } = getSetWins(leftSets, rightSets);
+      document.getElementById('sb-sets-won-left').textContent = winLeft;
+      document.getElementById('sb-sets-won-right').textContent = winRight;
+      document.getElementById('sb-tbl-total-left').textContent = winLeft;
+      document.getElementById('sb-tbl-total-right').textContent = winRight;
+
+      // Serve Indicator
+      const serveLeft = document.getElementById('sb-serve-left');
+      const serveRight = document.getElementById('sb-serve-right');
+      const panelLeft = document.getElementById('sb-left-panel');
+      const panelRight = document.getElementById('sb-right-panel');
+
+      if (sbState.server === 'left') {
+        serveLeft.classList.remove('hidden');
+        serveRight.classList.add('hidden');
+        panelLeft.classList.add('ring-4', 'ring-amber-400/50');
+        panelRight.classList.remove('ring-4', 'ring-amber-400/50');
+      } else {
+        serveRight.classList.remove('hidden');
+        serveLeft.classList.add('hidden');
+        panelRight.classList.add('ring-4', 'ring-amber-400/50');
+        panelLeft.classList.remove('ring-4', 'ring-amber-400/50');
+      }
+
+      // Render Serve & Point Timeline
+      const timelineEl = document.getElementById('sb-serve-timeline');
+      if (timelineEl) {
+        const hist = sbState.pointHistory[sbState.activeSet] || [];
+        if (hist.length === 0) {
+          timelineEl.innerHTML = `<span class="text-slate-400">ลูกที่ 1 เสิร์ฟโดย: <strong class="text-amber-400">${sbState.initialServerSide === 'left' ? leftName : rightName}</strong></span>`;
+        } else {
+          timelineEl.innerHTML = hist.map((scorerSide, i) => {
+            const ptNum = i + 1;
+            const bg = scorerSide === 'left' ? 'bg-blue-600 text-white' : 'bg-rose-600 text-white';
+            return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-display font-bold ${bg}" title="แต้มที่ ${ptNum}">${ptNum}</span>`;
+          }).join('');
+        }
+      }
+    }
+
+    function changeScore(side, delta) {
+      const setIdx = sbState.activeSet - 1;
+      const isTeamA = (side === 'left' && !sbState.swapped) || (side === 'right' && sbState.swapped);
+
+      if (delta > 0) {
+        if (isTeamA) {
+          sbState.setsA[setIdx] = sbState.setsA[setIdx] + 1;
+        } else {
+          sbState.setsB[setIdx] = sbState.setsB[setIdx] + 1;
+        }
+        if (!sbState.pointHistory[sbState.activeSet]) sbState.pointHistory[sbState.activeSet] = [];
+        sbState.pointHistory[sbState.activeSet].push(side);
+      } else if (delta < 0) {
+        if (isTeamA && sbState.setsA[setIdx] > 0) {
+          sbState.setsA[setIdx] -= 1;
+          // Remove last matching point from history if present
+          const hist = sbState.pointHistory[sbState.activeSet] || [];
+          const lastIdx = hist.lastIndexOf(side);
+          if (lastIdx !== -1) hist.splice(lastIdx, 1);
+        } else if (!isTeamA && sbState.setsB[setIdx] > 0) {
+          sbState.setsB[setIdx] -= 1;
+          const hist = sbState.pointHistory[sbState.activeSet] || [];
+          const lastIdx = hist.lastIndexOf(side);
+          if (lastIdx !== -1) hist.splice(lastIdx, 1);
+        }
+      }
+
+      // 1-Point Alternating Serve Rule: recalculate serve automatically after every +1 or -1
+      recalculateAlternatingServe();
+      updateScoreboardUI();
+    }
+
+    function setActiveSet(setNum) {
+      sbState.activeSet = setNum;
+      // In new set, alternate starting server from previous set
+      sbState.initialServerSide = (setNum % 2 === 1) ? 'left' : 'right';
+      recalculateAlternatingServe();
+      updateScoreboardUI();
+    }
+
+    function setPointsPerSetRule(pts) {
+      sbState.pointsPerSet = pts;
+      updateScoreboardUI();
+      showToast(`เปลี่ยนกติกาแต้มต่อเซตเป็น ${pts} แต้มเรียบร้อยแล้ว`);
+    }
+
+    function swapScoreboardSides() {
+      sbState.swapped = !sbState.swapped;
+      sbState.initialServerSide = sbState.initialServerSide === 'left' ? 'right' : 'left';
+      recalculateAlternatingServe();
+      updateScoreboardUI();
+      showToast('สลับแดนซ้าย-ขวา และอัปเดตฝั่งเสิร์ฟเรียบร้อยแล้ว');
+    }
+
+    function toggleServeManual() {
+      sbState.initialServerSide = sbState.initialServerSide === 'left' ? 'right' : 'left';
+      recalculateAlternatingServe();
+      updateScoreboardUI();
+      showToast('สลับฝ่ายเริ่มเสิร์ฟเรียบร้อยแล้ว');
+    }
+
+    function resetScoreboardConfirm() {
+      openConfirmModal('รีเซ็ตคะแนนบนป้าย', 'คุณต้องการล้างคะแนนทั้งหมดของคู่ที่กำลังแสดงบนป้ายเป็น 0-0 ใช่หรือไม่?', () => {
+        sbState.setsA = [0, 0, 0];
+        sbState.setsB = [0, 0, 0];
+        sbState.activeSet = 1;
+        sbState.initialServerSide = 'left';
+        sbState.pointHistory = { 1: [], 2: [], 3: [] };
+        recalculateAlternatingServe();
+        updateScoreboardUI();
+        showToast('รีเซ็ตคะแนนเป็น 0-0 เรียบร้อยแล้ว');
+      });
+    }
+
+    function saveScoreboardToMatch() {
+      const match = appState.matches.find(m => m.id === sbState.matchId);
+      if (!match) return;
+
+      match.setsA = [...sbState.setsA];
+      match.setsB = [...sbState.setsB];
+
+      const { winA, winB } = getSetWins(match.setsA, match.setsB);
+      if (winA >= 2 || winB >= 2) {
+        match.status = 'completed';
+      } else if (match.setsA.some(v => v > 0) || match.setsB.some(v => v > 0)) {
+        match.status = 'live';
+      }
+
+      saveState();
+      renderScoreboardView();
+      showToast(`บันทึกผลการแข่งขัน คู่ที่ ${match.matchNo} ลงตารางเรียบร้อยแล้ว!`);
+    }
+
+    // Timeout Timer with Web Audio API Beep
+    function playBeepSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {
+        console.warn('AudioContext not supported');
+      }
+    }
+
+    function toggleTimeoutTimer() {
+      const btn = document.getElementById('timeout-btn');
+      if (sbState.timeoutInterval) {
+        clearInterval(sbState.timeoutInterval);
+        sbState.timeoutInterval = null;
+        btn.textContent = 'ดำเนินการต่อ';
+        return;
+      }
+
+      btn.textContent = 'หยุดชั่วคราว';
+      sbState.timeoutInterval = setInterval(() => {
+        sbState.timeoutSeconds--;
+        updateTimeoutDisplay();
+        if (sbState.timeoutSeconds <= 0) {
+          clearInterval(sbState.timeoutInterval);
+          sbState.timeoutInterval = null;
+          btn.textContent = 'เริ่มจับเวลา';
+          playBeepSound();
+          showToast('หมดเวลาขอเวลานอก (60 วินาที) แล้ว!', 'warning');
+        }
+      }, 1000);
+    }
+
+    function resetTimeoutTimer() {
+      if (sbState.timeoutInterval) {
+        clearInterval(sbState.timeoutInterval);
+        sbState.timeoutInterval = null;
+      }
+      sbState.timeoutSeconds = 60;
+      document.getElementById('timeout-btn').textContent = 'เริ่มจับเวลา';
+      updateTimeoutDisplay();
+    }
+
+    function updateTimeoutDisplay() {
+      const mins = Math.floor(sbState.timeoutSeconds / 60).toString().padStart(2, '0');
+      const secs = (sbState.timeoutSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timeout-display').textContent = `${mins}:${secs}`;
+    }
+
+    // =========================================================================
+    // 9. TAB 5: SMART REFEREE RECOMMENDATION & COURT INSPECTION
+    // =========================================================================
+    function parseTimeRangeToMinutes(timeStr) {
+      // e.g. "08.30-09.10" -> { start: 510, end: 550 }
+      if (!timeStr || !timeStr.includes('-')) return null;
+      const [sStr, eStr] = timeStr.split('-');
+      const toMin = (t) => {
+        const [h, m] = t.trim().split('.').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      };
+      return { start: toMin(sStr), end: toMin(eStr) };
+    }
+
+    function isTimeOverlapping(time1, time2) {
+      const r1 = parseTimeRangeToMinutes(time1);
+      const r2 = parseTimeRangeToMinutes(time2);
+      if (!r1 || !r2) return false;
+      return r1.start < r2.end && r2.start < r1.end;
+    }
+
+    function isBackToBackMatch(matchA, matchB) {
+      if (matchA.date !== matchB.date) return false;
+      const r1 = parseTimeRangeToMinutes(matchA.time);
+      const r2 = parseTimeRangeToMinutes(matchB.time);
+      if (!r1 || !r2) return false;
+      // Gap <= 15 minutes in same court or across courts
+      const gap1 = Math.abs(r1.end - r2.start);
+      const gap2 = Math.abs(r2.end - r1.start);
+      return gap1 <= 15 || gap2 <= 15;
+    }
+
+    function getRecommendedRefereesForMatch(targetMatch) {
+      const teams = [targetMatch.teamA, targetMatch.teamB];
+      const sameDayMatches = appState.matches.filter(m => m.date === targetMatch.date && m.id !== targetMatch.id);
+
+      const evaluations = REFEREES.map(ref => {
+        let score = 100;
+        let eligible = true;
+        let badges = [];
+        let reasonText = '';
+
+        // 1. Check School Conflict of Interest
+        if (teams.includes(ref.school)) {
+          eligible = false;
+          score = -999;
+          badges.push({ text: `ห้ามตัดสิน: ต้นสังกัด รร.${ref.school}`, type: 'danger' });
+          reasonText = `อยู่โรงเรียนเดียวกับทีมที่ลงแข่งขัน`;
+        }
+
+        // 2. Check Cross-Court Time Overlap
+        const overlappingMatch = sameDayMatches.find(m =>
+          (m.refMain === ref.name || m.refLine === ref.name) && isTimeOverlapping(m.time, targetMatch.time)
+        );
+        if (overlappingMatch) {
+          eligible = false;
+          score -= 500;
+          badges.push({
+            text: `เวลาชนกัน: ${overlappingMatch.court} คู่ที่ ${overlappingMatch.matchNo} (${overlappingMatch.time})`,
+            type: 'warning'
+          });
+          if (!reasonText) reasonText = `ติดภารกิจตัดสินคู่ที่ ${overlappingMatch.matchNo} (${overlappingMatch.court})`;
+        }
+
+        // 3. Check Back-to-Back Fatigue
+        const adjacentMatch = sameDayMatches.find(m =>
+          (m.refMain === ref.name || m.refLine === ref.name) && isBackToBackMatch(m, targetMatch)
+        );
+        if (adjacentMatch) {
+          score -= 25;
+          badges.push({
+            text: `ตัดสินคู่ติดกัน (คู่ที่ ${adjacentMatch.matchNo} เวลา ${adjacentMatch.time})`,
+            type: 'caution'
+          });
+        }
+
+        // 4. Workload Balancing (Total matches assigned across tournament & same day)
+        const totalAssigned = appState.matches.filter(m => m.id !== targetMatch.id && (m.refMain === ref.name || m.refLine === ref.name)).length;
+        const dayAssigned = sameDayMatches.filter(m => m.refMain === ref.name || m.refLine === ref.name).length;
+
+        score -= (totalAssigned * 8);
+        score -= (dayAssigned * 12);
+
+        if (eligible && badges.length === 0) {
+          badges.push({ text: 'ว่างพร้อมปฏิบัติหน้าที่ • เป็นกลาง 100%', type: 'success' });
+          reasonText = `ปฏิบัติหน้าที่ไปแล้ว ${totalAssigned} คู่ (วันนี้ ${dayAssigned} คู่)`;
+        } else if (eligible && !reasonText) {
+          reasonText = `ปฏิบัติหน้าที่ไปแล้ว ${totalAssigned} คู่ (วันนี้ ${dayAssigned} คู่)`;
+        }
+
+        return {
+          ref,
+          score,
+          eligible,
+          totalAssigned,
+          dayAssigned,
+          badges,
+          reasonText
+        };
+      });
+
+      // Sort by score descending
+      return evaluations.sort((a, b) => b.score - a.score);
+    }
+
+    function checkMatchRefConflict(match) {
+      const refMainObj = REFEREES.find(r => r.name === match.refMain);
+      const refLineObj = REFEREES.find(r => r.name === match.refLine);
+      const teams = [match.teamA, match.teamB];
+
+      if (refMainObj && teams.includes(refMainObj.school)) {
+        return `ผู้ตัดสินหลัก (${refMainObj.name}) สังกัด รร.${refMainObj.school} ซึ่งกำลังลงแข่งขันในคู่นี้`;
+      }
+      if (refLineObj && teams.includes(refLineObj.school)) {
+        return `ผู้ช่วยผู้ตัดสิน (${refLineObj.name}) สังกัด รร.${refLineObj.school} ซึ่งกำลังลงแข่งขันในคู่นี้`;
+      }
+      if (match.refMain && match.refLine && match.refMain === match.refLine) {
+        return `ผู้ตัดสินหลักและผู้ช่วยผู้ตัดสินเป็นบุคคลเดียวกัน`;
+      }
+
+      // Also check time overlap with other court
+      const overlap = appState.matches.find(other =>
+        other.id !== match.id &&
+        other.date === match.date &&
+        isTimeOverlapping(other.time, match.time) &&
+        ((match.refMain && (other.refMain === match.refMain || other.refLine === match.refMain)) ||
+         (match.refLine && (other.refMain === match.refLine || other.refLine === match.refLine)))
+      );
+      if (overlap) {
+        return `กรรมการมีรายชื่อตัดสินซ้อนเวลาชนกับ ${overlap.court} คู่ที่ ${overlap.matchNo} (${overlap.time} น.)`;
+      }
+
+      return null;
+    }
+
+    function autoAssignRefereesConfirm(overwriteAll) {
+      openConfirmModal(
+        'จัดตารางกรรมการตัดสินอัตโนมัติทั้ง 32 คู่',
+        'ระบบจะคำนวณและจัดวางผู้ตัดสินหลักและผู้ช่วยผู้ตัดสินให้ครบทั้ง 32 คู่ โดยไม่ให้ซ้ำโรงเรียนต้นสังกัด ไม่ชนเวลาข้ามสนาม และเกลี่ยจำนวนคู่ให้ยุติธรรม ยืนยันหรือไม่?',
+        () => autoAssignReferees(overwriteAll)
+      );
+    }
+
+    function autoAssignReferees(overwriteAll = false) {
+      if (overwriteAll) {
+        appState.matches.forEach(m => {
+          m.refMain = '';
+          m.refLine = '';
+        });
+      }
+
+      // Sort matches chronologically so workload balances progressively
+      const dateOrder = { '7 ธ.ค. 2569': 1, '8 ธ.ค. 2569': 2, '9 ธ.ค. 2569': 3, '10 ธ.ค. 2569': 4 };
+      const sortedMatches = [...appState.matches].sort((a, b) => {
+        if (dateOrder[a.date] !== dateOrder[b.date]) return dateOrder[a.date] - dateOrder[b.date];
+        if (a.time !== b.time) return a.time.localeCompare(b.time);
+        return a.gender.localeCompare(b.gender);
+      });
+
+      let updatedCount = 0;
+      sortedMatches.forEach(m => {
+        if (!overwriteAll && m.refMain && m.refLine) return;
+
+        const recs = getRecommendedRefereesForMatch(m).filter(r => r.eligible);
+        if (!m.refMain && recs[0]) {
+          m.refMain = recs[0].ref.name;
+          updatedCount++;
+        }
+        // Re-evaluate for line referee excluding refMain
+        const recsForLine = getRecommendedRefereesForMatch(m).filter(r => r.eligible && r.ref.name !== m.refMain);
+        if (!m.refLine && recsForLine[0]) {
+          m.refLine = recsForLine[0].ref.name;
+        }
+      });
+
+      saveState();
+      switchTab(uiState.activeTab);
+      showToast(`จัดตารางกรรมการอัตโนมัติเรียบร้อยแล้ว (อัปเดต ${updatedCount} คู่แข่งขัน)`);
+    }
+
+    function clearAllRefereesConfirm() {
+      openConfirmModal(
+        'ล้างรายชื่อกรรมการตัดสินทั้งหมด',
+        'คุณต้องการล้างรายชื่อผู้ตัดสินหลักและผู้ช่วยผู้ตัดสินออกจากโปรแกรมทั้ง 32 คู่ใช่หรือไม่?',
+        () => {
+          appState.matches.forEach(m => {
+            m.refMain = '';
+            m.refLine = '';
+          });
+          saveState();
+          switchTab(uiState.activeTab);
+          showToast('ล้างรายชื่อกรรมการตัดสินทั้งหมดเรียบร้อยแล้ว');
+        }
+      );
+    }
+
+    function renderRefereesView() {
+      const grid = document.getElementById('referees-grid');
+      const dateOrder = { '7 ธ.ค. 2569': 1, '8 ธ.ค. 2569': 2, '9 ธ.ค. 2569': 3, '10 ธ.ค. 2569': 4 };
+
+      grid.innerHTML = REFEREES.map((ref, idx) => {
+        const assignedMatches = appState.matches
+          .filter(m => m.refMain === ref.name || m.refLine === ref.name)
+          .sort((a, b) => {
+            if (dateOrder[a.date] !== dateOrder[b.date]) return dateOrder[a.date] - dateOrder[b.date];
+            return a.time.localeCompare(b.time);
+          });
+
+        const mainCount = assignedMatches.filter(m => m.refMain === ref.name).length;
+        const lineCount = assignedMatches.filter(m => m.refLine === ref.name).length;
+        const court1Count = assignedMatches.filter(m => m.gender === 'men').length;
+        const court2Count = assignedMatches.filter(m => m.gender === 'women').length;
+
+        return `
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 hover:bg-white transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 font-display font-bold flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </div>
+                <div>
+                  <span class="inline-block text-[11px] font-display font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900 mb-1">
+                    ${ref.role}
+                  </span>
+                  <h4 class="font-display font-bold text-slate-900 text-base">${ref.name}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">ครูโรงเรียน${ref.school}</p>
+                </div>
+              </div>
+
+              <!-- Mini Duty List -->
+              <div class="mt-3 pt-2.5 border-t border-slate-200/70">
+                <div class="text-[11px] font-display font-semibold text-slate-500 mb-1.5">รายการคู่ที่ปฏิบัติหน้าที่:</div>
+                ${assignedMatches.length === 0
+                  ? `<p class="text-xs text-slate-400 italic">ยังไม่มีรายการที่ได้รับมอบหมาย</p>`
+                  : `<div class="max-h-28 overflow-y-auto space-y-1 pr-1">
+                      ${assignedMatches.map(m => {
+                        const dutyRole = m.refMain === ref.name ? 'หลัก' : 'ผู้ช่วย';
+                        return `
+                          <div onclick="openMatchModal('${m.id}')" class="cursor-pointer text-[11px] px-2 py-1 rounded bg-white border border-slate-200/80 hover:border-emerald-400 flex items-center justify-between gap-1">
+                            <span class="truncate text-slate-700">
+                              <strong>${m.date.slice(0, 6)}</strong> ${m.time.slice(0, 5)} • ${m.gender === 'men' ? 'ชาย' : 'หญิง'} คู่ ${m.matchNo}
+                            </span>
+                            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold shrink-0 ${dutyRole === 'หลัก' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'}">
+                              ${dutyRole}
+                            </span>
+                          </div>
+                        `;
+                      }).join('')}
+                     </div>`
+                }
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
+              <span class="text-slate-500">สนาม 1: <strong>${court1Count}</strong> | สนาม 2: <strong>${court2Count}</strong></span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold">รวม ${assignedMatches.length} คู่ (หลัก ${mainCount}/ช่วย ${lineCount})</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderInspectionForm();
+    }
+
+    function copyRefereeDutyLine() {
+      const dateOrder = { '7 ธ.ค. 2569': 1, '8 ธ.ค. 2569': 2, '9 ธ.ค. 2569': 3, '10 ธ.ค. 2569': 4 };
+      let text = `👨‍⚖️ ตารางปฏิบัติหน้าที่คณะกรรมการตัดสินตะกร้อ 👨‍⚖️\n`;
+      text += `กีฬากลุ่มเครือข่ายสถานศึกษายางเก่าขาม ๒๕๖๙\n`;
+      text += `------------------------\n`;
+
+      REFEREES.forEach((ref, i) => {
+        const list = appState.matches
+          .filter(m => m.refMain === ref.name || m.refLine === ref.name)
+          .sort((a, b) => {
+            if (dateOrder[a.date] !== dateOrder[b.date]) return dateOrder[a.date] - dateOrder[b.date];
+            return a.time.localeCompare(b.time);
+          });
+        text += `\n${i + 1}. ${ref.name} (รวม ${list.length} คู่)\n`;
+        if (list.length === 0) {
+          text += `   - ยังไม่มีรายการที่มอบหมาย\n`;
+        } else {
+          list.forEach(m => {
+            const role = m.refMain === ref.name ? 'ผู้ตัดสินหลัก' : 'ผู้ช่วยตัดสิน';
+            text += `   • ${m.date} (${m.time}) ${m.court} คู่ที่ ${m.matchNo} [${role}]\n`;
+          });
+        }
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกตารางเวรกรรมการตัดสินส่งเข้า LINE เรียบร้อยแล้ว!');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกได้', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function printRefereeDutySheet() {
+      // Switch to report tab and render referee duty print view
+      switchTab('report');
+      const doc = document.getElementById('official-report-document');
+      const dateOrder = { '7 ธ.ค. 2569': 1, '8 ธ.ค. 2569': 2, '9 ธ.ค. 2569': 3, '10 ธ.ค. 2569': 4 };
+
+      doc.innerHTML = `
+        <div class="space-y-6">
+          <div class="text-center border-b-2 border-slate-800 pb-4 space-y-1">
+            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">
+              ตารางปฏิบัติหน้าที่คณะกรรมการฝ่ายตัดสินกีฬาตะกร้อ
+            </h2>
+            <p class="font-display font-semibold text-base text-slate-800">
+              การแข่งขันกีฬากลุ่มเครือข่ายสถานศึกษายางเก่าขาม ประจำปี ๒๕๖๙ (ระหว่างวันที่ ๗ - ๑๐ ธันวาคม ๒๕๖๙)
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            ${REFEREES.map((ref, idx) => {
+              const list = appState.matches
+                .filter(m => m.refMain === ref.name || m.refLine === ref.name)
+                .sort((a, b) => {
+                  if (dateOrder[a.date] !== dateOrder[b.date]) return dateOrder[a.date] - dateOrder[b.date];
+                  return a.time.localeCompare(b.time);
+                });
+              return `
+                <div class="border border-slate-300 rounded-xl p-3">
+                  <div class="font-display font-bold text-sm text-slate-900 mb-1.5">
+                    ${idx + 1}. ${ref.name} — ครูโรงเรียน${ref.school} (${ref.role}) | รวมปฏิบัติหน้าที่ ${list.length} คู่
+                  </div>
+                  ${list.length === 0
+                    ? `<p class="text-xs text-slate-500">ยังไม่มีรายการที่ได้รับมอบหมาย</p>`
+                    : `<table class="w-full text-xs border border-slate-300">
+                        <thead class="bg-slate-100">
+                          <tr>
+                            <th class="border border-slate-300 py-1 px-2 text-center">วันที่</th>
+                            <th class="border border-slate-300 py-1 px-2 text-center">เวลา</th>
+                            <th class="border border-slate-300 py-1 px-2 text-center">สนาม</th>
+                            <th class="border border-slate-300 py-1 px-2 text-center">คู่ที่</th>
+                            <th class="border border-slate-300 py-1 px-2 text-left">คู่แข่งขัน</th>
+                            <th class="border border-slate-300 py-1 px-2 text-center">หน้าที่</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${list.map(m => `
+                            <tr>
+                              <td class="border border-slate-300 py-1 px-2 text-center">${m.date}</td>
+                              <td class="border border-slate-300 py-1 px-2 text-center">${m.time}</td>
+                              <td class="border border-slate-300 py-1 px-2 text-center">${m.court}</td>
+                              <td class="border border-slate-300 py-1 px-2 text-center font-bold">${m.matchNo}</td>
+                              <td class="border border-slate-300 py-1 px-2">${m.teamA} พบ ${m.teamB}</td>
+                              <td class="border border-slate-300 py-1 px-2 text-center font-semibold">${m.refMain === ref.name ? 'ผู้ตัดสินหลัก' : 'ผู้ช่วยผู้ตัดสิน'}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 250);
+    }
+
+    function renderInspectionForm() {
+      const date = document.getElementById('inspection-date-select').value;
+      const dayData = appState.inspections[date];
+      const container = document.getElementById('inspection-courts-container');
+
+      const courts = [
+        { key: 'court1', title: 'สนามตะกร้อ 1 (ประเภทตะกร้อชาย)', badgeClass: 'bg-blue-100 text-blue-800' },
+        { key: 'court2', title: 'สนามตะกร้อ 2 (ประเภทตะกร้อหญิง)', badgeClass: 'bg-rose-100 text-rose-800' }
+      ];
+
+      container.innerHTML = courts.map(c => {
+        const info = dayData[c.key];
+        const isReady = info.status === 'ready';
+
+        return `
+          <div class="rounded-2xl border ${isReady ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-white'} p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl text-xs font-display font-bold ${c.badgeClass}">${c.title}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-display font-bold ${isReady ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                ${isReady ? '✅ ตรวจผ่านพร้อมแข่งขัน' : '⏳ รอตรวจความพร้อม'}
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              ${INSPECTION_ITEMS.map(item => {
+                const checked = !!info.checks[item.id];
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleInspectionCheck('${date}', '${c.key}', '${item.id}', this.checked)" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span class="text-slate-700">${item.label}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">กรรมการผู้ตรวจสนาม</label>
+                <select onchange="updateInspectionMeta('${date}', '${c.key}', 'inspector', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
+                  <option value="">-- เลือกกรรมการผู้ตรวจ --</option>
+                  ${REFEREES.map(r => `<option value="${r.name}" ${info.inspector === r.name ? 'selected' : ''}>${r.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะรับรองสนาม</label>
+                <select onchange="updateInspectionMeta('${date}', '${c.key}', 'status', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">
+                  <option value="pending" ${info.status === 'pending' ? 'selected' : ''}>⏳ อยู่ระหว่างตรวจสอบ</option>
+                  <option value="ready" ${info.status === 'ready' ? 'selected' : ''}>✅ พร้อมทำการแข่งขัน</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleInspectionCheck(date, courtKey, itemId, isChecked) {
+      appState.inspections[date][courtKey].checks[itemId] = isChecked;
+      saveState();
+    }
+
+    function updateInspectionMeta(date, courtKey, field, val) {
+      appState.inspections[date][courtKey][field] = val;
+      saveState();
+      renderInspectionForm();
+      showToast('บันทึกผลการตรวจความพร้อมสนามเรียบร้อยแล้ว');
+    }
+
+    // =========================================================================
+    // 10. MATCH EDIT MODAL
+    // =========================================================================
+    function initModalRefereeOptions() {
+      const refMainSel = document.getElementById('modal-ref-main');
+      const refLineSel = document.getElementById('modal-ref-line');
+      REFEREES.forEach(r => {
+        const label = `${r.name} (รร.${r.school})`;
+        refMainSel.innerHTML += `<option value="${r.name}">${label}</option>`;
+        refLineSel.innerHTML += `<option value="${r.name}">${label}</option>`;
+      });
+    }
+
+    function openMatchModal(matchId) {
+      const match = appState.matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      document.getElementById('modal-match-id').value = match.id;
+      document.getElementById('modal-match-badge').textContent = `${match.court} • คู่ที่ ${match.matchNo} • ${match.date} (${match.time} น.)`;
+      document.getElementById('modal-match-title').textContent = `จัดการแข่งขัน${match.gender === 'men' ? 'ตะกร้อชาย' : 'ตะกร้อหญิง'}`;
+      document.getElementById('modal-round-label').textContent = match.round;
+
+      document.querySelectorAll('input[name="modal-status"]').forEach(r => {
+        r.checked = (r.value === match.status);
+      });
+
+      document.getElementById('modal-team-a').value = match.teamA;
+      document.getElementById('modal-team-b').value = match.teamB;
+      document.getElementById('modal-score-label-a').textContent = match.teamA;
+      document.getElementById('modal-score-label-b').textContent = match.teamB;
+
+      document.getElementById('modal-s1-a').value = match.setsA[0] || 0;
+      document.getElementById('modal-s2-a').value = match.setsA[1] || 0;
+      document.getElementById('modal-s3-a').value = match.setsA[2] || 0;
+
+      document.getElementById('modal-s1-b').value = match.setsB[0] || 0;
+      document.getElementById('modal-s2-b').value = match.setsB[1] || 0;
+      document.getElementById('modal-s3-b').value = match.setsB[2] || 0;
+
+      document.getElementById('modal-ref-main').value = match.refMain || '';
+      document.getElementById('modal-ref-line').value = match.refLine || '';
+      document.getElementById('modal-note').value = match.note || '';
+
+      recalcModalSets();
+      checkRefereeConflict();
+      renderModalSmartRefPreview(match);
+
+      const modal = document.getElementById('match-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderModalSmartRefPreview(match) {
+      const box = document.getElementById('modal-smart-ref-preview');
+      if (!box) return;
+      const recs = getRecommendedRefereesForMatch(match).filter(r => r.eligible);
+      const top1 = recs[0];
+      const top2 = recs[1];
+
+      if (!top1) {
+        box.innerHTML = `<span class="text-rose-700 font-semibold">ไม่พบกรรมการที่ว่างและไม่ซ้ำโรงเรียนต้นสังกัดในเวลานี้</span>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-display font-bold text-emerald-900">⭐ แนะนำสำหรับคู่นี้:</span>
+            <span class="text-slate-800">
+              หลัก: <strong>${top1.ref.name}</strong> (${top1.totalAssigned} คู่)
+              ${top2 ? ` • ผู้ช่วย: <strong>${top2.ref.name}</strong> (${top2.totalAssigned} คู่)` : ''}
+            </span>
+          </div>
+          <button type="button" onclick="quickFillRecommendedRefs('${top1.ref.name}', '${top2 ? top2.ref.name : ''}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-[11px] shrink-0 transition">
+            ใช้รายชื่อแนะนำนี้
+          </button>
+        </div>
+      `;
+    }
+
+    function quickFillRecommendedRefs(ref1, ref2) {
+      document.getElementById('modal-ref-main').value = ref1 || '';
+      document.getElementById('modal-ref-line').value = ref2 || '';
+      checkRefereeConflict();
+      showToast('ใส่รายชื่อกรรมการที่แนะนำเรียบร้อยแล้ว');
+    }
+
+    function openSmartRefPicker() {
+      const matchId = document.getElementById('modal-match-id').value;
+      const match = appState.matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      // Use current team inputs in modal in case user edited them
+      const tempMatch = {
+        ...match,
+        teamA: document.getElementById('modal-team-a').value.trim() || match.teamA,
+        teamB: document.getElementById('modal-team-b').value.trim() || match.teamB
+      };
+
+      const evals = getRecommendedRefereesForMatch(tempMatch);
+      document.getElementById('srp-match-meta').textContent = `${tempMatch.court} • คู่ที่ ${tempMatch.matchNo} • ${tempMatch.date} (${tempMatch.time} น.)`;
+      document.getElementById('srp-match-title').textContent = `${tempMatch.teamA} พบ ${tempMatch.teamB}`;
+
+      const container = document.getElementById('srp-list-container');
+      container.innerHTML = evals.map((item, idx) => {
+        const isTop = item.eligible && idx === 0;
+        const cardStyle = !item.eligible
+          ? 'bg-rose-50/60 border-rose-200 opacity-85'
+          : isTop
+          ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-200'
+          : 'bg-white border-slate-200';
+
+        return `
+          <div class="rounded-2xl border p-4 ${cardStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${isTop ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-[11px]">⭐ แนะนำอันดับ 1</span>` : ''}
+                <span class="font-display font-bold text-slate-900 text-sm sm:text-base">${item.ref.name}</span>
+                <span class="text-xs text-slate-500">(รร.${item.ref.school})</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${item.badges.map(b => {
+                  const bColor = b.type === 'danger' ? 'bg-rose-100 text-rose-800'
+                    : b.type === 'warning' ? 'bg-orange-100 text-orange-800'
+                    : b.type === 'caution' ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-800';
+                  return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold ${bColor}">${b.text}</span>`;
+                }).join('')}
+                <span class="text-[11px] text-slate-500">• ตัดสินสะสม ${item.totalAssigned} คู่</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="selectRefFromPicker('main', '${item.ref.name}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-display font-semibold transition">
+                เลือกตัดสินหลัก
+              </button>
+              <button type="button" onclick="selectRefFromPicker('line', '${item.ref.name}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-display font-semibold transition">
+                เลือกผู้ช่วย
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pickerModal = document.getElementById('smart-ref-modal');
+      pickerModal.classList.remove('hidden');
+      pickerModal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSmartRefPicker() {
+      const pickerModal = document.getElementById('smart-ref-modal');
+      pickerModal.classList.add('hidden');
+      pickerModal.classList.remove('flex');
+    }
+
+    function selectRefFromPicker(role, refName) {
+      if (role === 'main') {
+        document.getElementById('modal-ref-main').value = refName;
+      } else {
+        document.getElementById('modal-ref-line').value = refName;
+      }
+      checkRefereeConflict();
+      showToast(`เลือก ${refName} เป็น${role === 'main' ? 'ผู้ตัดสินหลัก' : 'ผู้ช่วยผู้ตัดสิน'}แล้ว`);
+    }
+
+    function applyTopTwoRecommendedRefs() {
+      const matchId = document.getElementById('modal-match-id').value;
+      const match = appState.matches.find(m => m.id === matchId);
+      if (!match) return;
+      const tempMatch = {
+        ...match,
+        teamA: document.getElementById('modal-team-a').value.trim() || match.teamA,
+        teamB: document.getElementById('modal-team-b').value.trim() || match.teamB
+      };
+      const recs = getRecommendedRefereesForMatch(tempMatch).filter(r => r.eligible);
+      if (recs[0]) document.getElementById('modal-ref-main').value = recs[0].ref.name;
+      if (recs[1]) document.getElementById('modal-ref-line').value = recs[1].ref.name;
+      checkRefereeConflict();
+      closeSmartRefPicker();
+      showToast('เลือกกรรมการแนะนำอันดับ 1 และ 2 เรียบร้อยแล้ว');
+    }
+
+    function closeMatchModal() {
+      const modal = document.getElementById('match-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function recalcModalSets() {
+      const setsA = [
+        Number(document.getElementById('modal-s1-a').value) || 0,
+        Number(document.getElementById('modal-s2-a').value) || 0,
+        Number(document.getElementById('modal-s3-a').value) || 0
+      ];
+      const setsB = [
+        Number(document.getElementById('modal-s1-b').value) || 0,
+        Number(document.getElementById('modal-s2-b').value) || 0,
+        Number(document.getElementById('modal-s3-b').value) || 0
+      ];
+      const { winA, winB } = getSetWins(setsA, setsB);
+      document.getElementById('modal-sets-a').textContent = winA;
+      document.getElementById('modal-sets-b').textContent = winB;
+      document.getElementById('modal-auto-winner-preview').textContent = `สรุปเซต: ${winA} - ${winB}`;
+    }
+
+    function checkRefereeConflict() {
+      const teamA = document.getElementById('modal-team-a').value.trim();
+      const teamB = document.getElementById('modal-team-b').value.trim();
+      const refMain = document.getElementById('modal-ref-main').value;
+      const refLine = document.getElementById('modal-ref-line').value;
+      const matchId = document.getElementById('modal-match-id').value;
+      const origMatch = appState.matches.find(m => m.id === matchId);
+
+      const alertBox = document.getElementById('modal-conflict-alert');
+      const alertText = document.getElementById('modal-conflict-text');
+
+      const dummyMatch = { ...origMatch, teamA, teamB, refMain, refLine };
+      const conflictMsg = checkMatchRefConflict(dummyMatch);
+
+      if (conflictMsg) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `<strong>คำเตือนความเป็นกลาง:</strong> ${conflictMsg} กรุณาตรวจสอบความเหมาะสม`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function saveMatchFromModal() {
+      const matchId = document.getElementById('modal-match-id').value;
+      const match = appState.matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      const selectedStatus = document.querySelector('input[name="modal-status"]:checked')?.value || 'upcoming';
+      match.status = selectedStatus;
+      match.teamA = document.getElementById('modal-team-a').value.trim() || match.teamA;
+      match.teamB = document.getElementById('modal-team-b').value.trim() || match.teamB;
+
+      match.setsA = [
+        Number(document.getElementById('modal-s1-a').value) || 0,
+        Number(document.getElementById('modal-s2-a').value) || 0,
+        Number(document.getElementById('modal-s3-a').value) || 0
+      ];
+      match.setsB = [
+        Number(document.getElementById('modal-s1-b').value) || 0,
+        Number(document.getElementById('modal-s2-b').value) || 0,
+        Number(document.getElementById('modal-s3-b').value) || 0
+      ];
+
+      match.refMain = document.getElementById('modal-ref-main').value;
+      match.refLine = document.getElementById('modal-ref-line').value;
+      match.note = document.getElementById('modal-note').value.trim();
+
+      saveState();
+      closeMatchModal();
+
+      // Re-render current tab
+      switchTab(uiState.activeTab);
+      showToast(`บันทึกข้อมูล คู่ที่ ${match.matchNo} เรียบร้อยแล้ว`);
+    }
+
+    function openMatchInScoreboardFromModal() {
+      const matchId = document.getElementById('modal-match-id').value;
+      closeMatchModal();
+      openScoreboardWithMatch(matchId);
+    }
+
+    // =========================================================================
+    // 11. TAB 6: OFFICIAL REPORT, LINE EXPORT & BACKUP
+    // =========================================================================
+    function renderOfficialReport() {
+      const fDate = document.getElementById('report-filter-date').value;
+      const fGender = document.getElementById('report-filter-gender').value;
+
+      let matches = appState.matches.filter(m => {
+        if (fDate !== 'ALL' && m.date !== fDate) return false;
+        if (fGender !== 'ALL' && m.gender !== fGender) return false;
+        return true;
+      });
+
+      const awards = getAwardsSummary();
+      const doc = document.getElementById('official-report-document');
+
+      doc.innerHTML = `
+        <div class="space-y-6">
+          <!-- Report Header -->
+          <div class="text-center border-b-2 border-slate-800 pb-4 space-y-1">
+            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">
+              รายงานผลการแข่งขันกีฬาตะกร้อ
+            </h2>
+            <p class="font-display font-semibold text-base text-slate-800">
+              การแข่งขันกีฬากลุ่มเครือข่ายสถานศึกษายางเก่าขาม ประจำปี ๒๕๖๙
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600">
+              ระหว่างวันที่ ๗ - ๑๐ ธันวาคม ๒๕๖๙ • ณ สนามตะกร้อ ๑ และ สนามตะกร้อ ๒
+            </p>
+            <div class="pt-1">
+              <span class="inline-block px-3 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-semibold">
+                ขอบเขตรายงาน: ${fDate === 'ALL' ? 'สรุปรวมทุกรายการ (7 - 10 ธ.ค. 2569)' : 'ประจำวันที่ ' + fDate}
+              </span>
+            </div>
+          </div>
+
+          <!-- Summary Medals Table -->
+          <div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 mb-2">๑. สรุปผลการแข่งขันและทำเนียบผู้ได้รับรางวัล</h3>
+            <table class="w-full text-xs sm:text-sm border border-slate-300">
+              <thead class="bg-slate-100 font-display text-slate-800">
+                <tr>
+                  <th class="border border-slate-300 py-2 px-3 text-left">ประเภทการแข่งขัน</th>
+                  <th class="border border-slate-300 py-2 px-3 text-left">ชนะเลิศ (ถ้วย+เหรียญ)</th>
+                  <th class="border border-slate-300 py-2 px-3 text-left">รองชนะเลิศอันดับ ๑</th>
+                  <th class="border border-slate-300 py-2 px-3 text-left">รองชนะเลิศอันดับ ๒ ร่วม</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${awards.map(a => `
+                  <tr>
+                    <td class="border border-slate-300 py-2 px-3 font-semibold">${a.category}</td>
+                    <td class="border border-slate-300 py-2 px-3 font-bold text-emerald-800">${a.gold}</td>
+                    <td class="border border-slate-300 py-2 px-3">${a.silver}</td>
+                    <td class="border border-slate-300 py-2 px-3">${a.bronze ? a.bronze.join(', ') : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Detailed Match Results Table -->
+          <div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 mb-2">๒. บันทึกผลการแข่งขันรายคู่ (${matches.length} คู่)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border border-slate-300">
+                <thead class="bg-slate-100 font-display text-slate-800">
+                  <tr>
+                    <th class="border border-slate-300 py-2 px-2 text-center">วัน/เวลา</th>
+                    <th class="border border-slate-300 py-2 px-2 text-center">ประเภท</th>
+                    <th class="border border-slate-300 py-2 px-2 text-center">คู่ที่</th>
+                    <th class="border border-slate-300 py-2 px-2 text-left">คู่แข่งขัน</th>
+                    <th class="border border-slate-300 py-2 px-2 text-center">สาย/รอบ</th>
+                    <th class="border border-slate-300 py-2 px-2 text-center">ผลการแข่งขัน (เซต)</th>
+                    <th class="border border-slate-300 py-2 px-2 text-left">ทีมชนะ</th>
+                    <th class="border border-slate-300 py-2 px-2 text-left">ผู้ตัดสิน</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${matches.map(m => {
+                    const w = getMatchWinner(m);
+                    return `
+                      <tr>
+                        <td class="border border-slate-300 py-1.5 px-2 text-center whitespace-nowrap">${m.date}<br/><span class="text-[10px] text-slate-500">${m.time}</span></td>
+                        <td class="border border-slate-300 py-1.5 px-2 text-center">${m.gender === 'men' ? 'ชาย' : 'หญิง'}</td>
+                        <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${m.matchNo}</td>
+                        <td class="border border-slate-300 py-1.5 px-2">${m.teamA} <strong>พบ</strong> ${m.teamB}</td>
+                        <td class="border border-slate-300 py-1.5 px-2 text-center">${m.round}</td>
+                        <td class="border border-slate-300 py-1.5 px-2 text-center font-semibold">${formatSetScoresText(m)}</td>
+                        <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-800">${w ? w.winner : '-'}</td>
+                        <td class="border border-slate-300 py-1.5 px-2 text-[11px]">${m.refMain || '-'}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Official Signatures -->
+          <div class="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center text-xs sm:text-sm">
+            <div class="space-y-8">
+              <p>ลงชื่อ......................................................ผู้รายงานผล</p>
+              <div>
+                <p class="font-bold">( นายสุวัฒน์ นิรมล )</p>
+                <p class="text-slate-600">ครูโรงเรียนชุมชนบ้านปลาขาว</p>
+                <p class="text-slate-600">กรรมการและเลขานุการ ฝ่ายตัดสินกีฬาตะกร้อ</p>
+              </div>
+            </div>
+
+            <div class="space-y-8">
+              <p>ลงชื่อ......................................................ผู้รับรองผล</p>
+              <div>
+                <p class="font-bold">( นายพีระพงษ์ วิลามาศ )</p>
+                <p class="text-slate-600">ครูโรงเรียนชุมชนบ้านปลาขาว</p>
+                <p class="text-slate-600">ประธานกรรมการ ฝ่ายตัดสินกีฬาตะกร้อ</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyLineReport() {
+      const fDate = document.getElementById('report-filter-date').value;
+      const completedMatches = appState.matches.filter(m => {
+        if (m.status !== 'completed') return false;
+        if (fDate !== 'ALL' && m.date !== fDate) return false;
+        return true;
+      });
+
+      let text = `🏆 สรุปผลการแข่งขันกีฬาตะกร้อ 🏆\n`;
+      text += `กีฬากลุ่มเครือข่ายสถานศึกษายางเก่าขาม ๒๕๖๙\n`;
+      text += `📅 ${fDate === 'ALL' ? 'ระหว่างวันที่ 7 - 10 ธ.ค. 2569' : 'ประจำวันที่ ' + fDate}\n`;
+      text += `------------------------\n`;
+
+      if (completedMatches.length === 0) {
+        text += `⏳ ยังไม่มีคู่ที่แข่งขันเสร็จสิ้นในช่วงเวลาที่เลือก\n`;
+      } else {
+        ['men', 'women'].forEach(g => {
+          const list = completedMatches.filter(m => m.gender === g);
+          if (list.length > 0) {
+            text += `\n${g === 'men' ? '🔵 ประเภทตะกร้อชาย (สนาม 1)' : '🔴 ประเภทตะกร้อหญิง (สนาม 2)'}\n`;
+            list.forEach(m => {
+              const w = getMatchWinner(m);
+              text += `• คู่ที่ ${m.matchNo} (${m.round}): ${m.teamA} พบ ${m.teamB}\n`;
+              text += `  ผล: ${formatSetScoresText(m)} ➡️ ชนะ: ${w ? w.winner : '-'}\n`;
+            });
+          }
+        });
+      }
+
+      const awards = getAwardsSummary();
+      const hasAnyChamp = awards.some(a => !a.gold.startsWith('รอผล'));
+      if (hasAnyChamp) {
+        text += `\n🏅 ทำเนียบแชมป์ล่าสุด 🏅\n`;
+        awards.forEach(a => {
+          if (!a.gold.startsWith('รอผล')) {
+            text += `• ${a.category}: 🥇 ${a.gold} | 🥈 ${a.silver}\n`;
+          }
+        });
+      }
+
+      text += `\n📋 รายงานโดย: ฝ่ายตัดสินกีฬาตะกร้อ`;
+
+      // Copy using fallback-safe textarea + execCommand
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกข้อความสรุปผลสำหรับส่งเข้า LINE เรียบร้อยแล้ว!');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `takraw_ykk_2569_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (JSON) เรียบร้อยแล้ว');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.matches && Array.isArray(parsed.matches) && parsed.matches.length === 32) {
+            appState = parsed;
+            saveState();
+            switchTab(uiState.activeTab);
+            showToast('กู้คืนข้อมูลจากไฟล์สำรองเรียบร้อยแล้ว!');
+          } else {
+            showToast('รูปแบบไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์สำรองของระบบนี้', 'error');
+          }
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadDemoDataConfirm() {
+      openConfirmModal(
+        'จำลองข้อมูลผลการแข่งขันตัวอย่าง',
+        'ระบบจะใส่คะแนนตัวอย่างในรอบแบ่งสายและจัดผู้ตัดสินให้ครบทุกคู่ เพื่อทดสอบตารางคะแนนและสายรอบน็อกเอาต์ (ข้อมูลเดิมจะถูกเขียนทับ)',
+        () => {
+          const demoScores = [
+            [[21, 18, 0], [15, 14, 0]],
+            [[21, 19, 0], [17, 21, 0]], // 1-1 -> make 3 sets
+            [[21, 15, 0], [12, 10, 0]],
+            [[16, 21, 15], [21, 18, 12]],
+            [[21, 21, 0], [14, 16, 0]],
+            [[18, 19, 0], [21, 21, 0]],
+            [[21, 17, 0], [19, 21, 0]],
+            [[15, 14, 0], [21, 21, 0]],
+            [[21, 21, 0], [16, 15, 0]],
+            [[19, 18, 0], [21, 21, 0]],
+            [[21, 15, 0], [18, 21, 0]],
+            [[17, 21, 15], [21, 16, 11]]
+          ];
+
+          ['men', 'women'].forEach(g => {
+            for (let i = 1; i <= 12; i++) {
+              const m = appState.matches.find(x => x.id === `${g}-${i}`);
+              const sample = demoScores[(i - 1) % demoScores.length];
+              // Ensure decisive 2-0 or 2-1
+              if (i % 3 === 0) {
+                m.setsA = [21, 18, 15];
+                m.setsB = [17, 21, 12];
+              } else if (i % 2 === 0) {
+                m.setsA = [21, 21, 0];
+                m.setsB = [15, 16, 0];
+              } else {
+                m.setsA = [16, 14, 0];
+                m.setsB = [21, 21, 0];
+              }
+              m.status = 'completed';
+
+              // Assign neutral referee
+              const neutralRef = REFEREES.find(r => r.school !== m.teamA && r.school !== m.teamB);
+              if (neutralRef) m.refMain = neutralRef.name;
+            }
+          });
+
+          // Auto advance to semis
+          uiState.standingsGender = 'men';
+          autoAdvanceKnockout();
+          uiState.standingsGender = 'women';
+          autoAdvanceKnockout();
+
+          saveState();
+          switchTab(uiState.activeTab);
+          showToast('โหลดข้อมูลจำลองรอบแบ่งสายและจัดสายรอบรองฯ เรียบร้อยแล้ว!');
+        }
+      );
+    }
+
+    function resetAllSystemConfirm() {
+      openConfirmModal(
+        'รีเซ็ตระบบกลับสู่ค่าเริ่มต้น',
+        'คำเตือน: คะแนนผลการแข่งขัน รายชื่อผู้ตัดสิน และบันทึกตรวจสนามทั้งหมดจะถูกล้างกลับเป็นค่าตั้งต้น 0-0 ทั้ง 32 คู่ ยืนยันหรือไม่?',
+        () => {
+          appState = {
+            matches: createInitialMatches(),
+            inspections: createInitialInspections()
+          };
+          saveState();
+          switchTab(uiState.activeTab);
+          showToast('รีเซ็ตข้อมูลทั้งหมดกลับสู่ค่าเริ่มต้นเรียบร้อยแล้ว');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      initFilterOptions();
+      initModalRefereeOptions();
+      checkUrlOrSavedFirebaseConfig();
+      updateConnectionBadgeUI();
+      switchTab('dashboard');
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
